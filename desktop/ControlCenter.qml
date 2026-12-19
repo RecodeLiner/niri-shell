@@ -1,0 +1,307 @@
+import QtQuick
+import QtQuick.Controls.Basic
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Io
+import Quickshell.Services.Mpris
+import Quickshell.Bluetooth
+import Quickshell.Networking
+import Quickshell.Services.Pipewire
+import Quickshell.Services.UPower
+
+Flickable {
+    id: center
+    required property var colors
+    required property var ui
+    signal execute(var command)
+    signal openVpn()
+    signal openSettings()
+    readonly property var sink: Pipewire.defaultAudioSink?.audio ?? null
+    readonly property var mic: Pipewire.defaultAudioSource?.audio ?? null
+    readonly property var adapter: Bluetooth.defaultAdapter
+    readonly property var battery: UPower.displayDevice
+    contentWidth: width
+    contentHeight: groups.implicitHeight
+    clip: true
+    boundsBehavior: Flickable.StopAtBounds
+    onVisibleChanged: if (visible) {
+        contentY = 0
+        brightness.refresh()
+    }
+    ScrollBar.vertical: ScrollBar { palette: center.colors.controls }
+
+    component Rule: Rectangle {
+        Layout.fillWidth: true
+        Layout.topMargin: 4
+        implicitHeight: 1
+        color: Qt.alpha(center.colors.muted, 0.3)
+    }
+    component Heading: Text {
+        Layout.fillWidth: true
+        color: center.colors.muted
+        font.pixelSize: 13
+        font.weight: Font.DemiBold
+    }
+    component Tile: Chip {
+        Layout.fillWidth: true
+        Layout.preferredHeight: 40
+        Layout.preferredWidth: 1
+        radius: 12
+        colors: center.colors
+        opacity: enabled ? 1 : 0.55
+        color: selected ? colors.accent : hovered ? Qt.tint(colors.raised, Qt.alpha(colors.accent, 0.16)) : colors.raised
+    }
+    component LevelSlider: Slider {
+        id: level
+        Layout.fillWidth: true
+        background: Rectangle {
+            x: level.leftPadding
+            y: (level.height - height) / 2
+            width: level.availableWidth
+            height: 6
+            radius: 3
+            color: center.colors.raised
+            Rectangle {
+                width: parent.width * level.visualPosition
+                height: parent.height
+                radius: 3
+                color: center.colors.accent
+            }
+        }
+        handle: Rectangle {
+            implicitWidth: 16
+            implicitHeight: 16
+            radius: 8
+            color: level.enabled ? center.colors.accent : center.colors.muted
+            x: level.leftPadding + level.visualPosition * (level.availableWidth - width)
+            y: (level.height - height) / 2
+        }
+    }
+    component RadioTile: Rectangle {
+        id: radio
+        required property string label
+        required property string iconName
+        required property bool active
+        required property bool available
+        signal toggle()
+        signal configure()
+        Layout.fillWidth: true
+        Layout.preferredWidth: 1
+        Layout.preferredHeight: 58
+        radius: 14
+        color: center.colors.raised
+        RowLayout {
+            anchors.fill: parent
+            anchors.margins: 6
+            spacing: 2
+            Chip {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                colors: center.colors
+                icon: Quickshell.iconPath(radio.iconName)
+                label: radio.label
+                onClicked: radio.configure()
+            }
+            Switch {
+                id: toggleSwitch
+                indicator: Rectangle {
+                    implicitWidth: 38
+                    implicitHeight: 22
+                    x: toggleSwitch.leftPadding
+                    y: (toggleSwitch.height - height) / 2
+                    radius: height / 2
+                    color: toggleSwitch.checked ? center.colors.accent : Qt.alpha(center.colors.muted, 0.55)
+                    Rectangle {
+                        width: 16
+                        height: 16
+                        radius: 8
+                        y: 3
+                        x: 3 + toggleSwitch.visualPosition * (parent.width - width - 6)
+                        color: toggleSwitch.checked ? center.colors.surface : center.colors.ink
+                    }
+                }
+                enabled: radio.available
+                checked: radio.active
+                Accessible.name: radio.label
+                onToggled: radio.toggle()
+            }
+        }
+    }
+
+    ColumnLayout {
+        id: groups
+        width: center.width - (center.contentHeight > center.height ? 12 : 0)
+        spacing: 8
+        Heading { text: Language.pick("Connections", "Подключения") }
+        GridLayout {
+            Layout.fillWidth: true
+            columns: width < 360 ? 1 : 2
+            columnSpacing: 8
+            rowSpacing: 8
+            RadioTile {
+                label: "Wi-Fi"
+                iconName: "network-wireless"
+                active: Networking.wifiEnabled
+                available: Networking.wifiHardwareEnabled
+                onToggle: Networking.wifiEnabled = !Networking.wifiEnabled
+                onConfigure: center.execute(["nm-connection-editor"])
+            }
+            RadioTile {
+                label: "Bluetooth"
+                iconName: "preferences-system-bluetooth"
+                active: center.adapter?.enabled ?? false
+                available: !!center.adapter
+                onToggle: if (center.adapter) center.adapter.enabled = !center.adapter.enabled
+                onConfigure: center.execute(["blueman-manager"])
+            }
+            Tile {
+                icon: Quickshell.iconPath("network-vpn")
+                label: Language.pick("VPN profiles", "Профили VPN")
+                onClicked: center.openVpn()
+            }
+            Tile {
+                icon: Quickshell.iconPath("preferences-system-network")
+                label: Language.pick("Connections…", "Настройки сети…")
+                onClicked: center.execute(["nm-connection-editor"])
+            }
+        }
+        Rule {}
+        Brightness {
+            id: brightness
+            onFailed: Quickshell.execDetached(["notify-send", Language.pick("Brightness", "Яркость"),
+                Language.pick("Unable to set display brightness", "Не удалось изменить яркость экрана")])
+        }
+        RowLayout {
+            visible: brightness.percent >= 0
+            Layout.fillWidth: true
+            Heading {
+                Layout.fillWidth: false
+                text: Language.pick("Brightness", "Яркость")
+            }
+            LevelSlider {
+                id: displayLevel
+                Accessible.name: Language.pick("Display brightness", "Яркость экрана")
+                from: 1
+                to: 100
+                stepSize: 1
+                value: brightness.percent
+                onMoved: brightness.request(Math.round(value))
+            }
+            Text {
+                Layout.preferredWidth: 48
+                horizontalAlignment: Text.AlignRight
+                color: center.colors.ink
+                text: Math.round(displayLevel.value) + "%"
+            }
+        }
+        Rule { visible: brightness.percent >= 0 }
+        Heading { text: Language.pick("Sound", "Звук") }
+        RowLayout {
+            Layout.fillWidth: true
+            Chip {
+                colors: center.colors
+                enabled: !!center.sink
+                icon: Quickshell.iconPath(center.sink?.muted ? "audio-volume-muted" : "audio-volume-high")
+                selected: center.sink?.muted ?? false
+                onClicked: center.sink.muted = !center.sink.muted
+            }
+            LevelSlider {
+                Accessible.name: Language.pick("Volume", "Громкость")
+                enabled: !!center.sink
+                value: center.sink?.volume ?? 0
+                onMoved: if (center.sink) center.sink.volume = value
+            }
+            Text {
+                color: center.colors.ink
+                text: center.sink ? Math.round(center.sink.volume * 100) + "%" : "-"
+                horizontalAlignment: Text.AlignRight
+                Layout.preferredWidth: 48
+            }
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 8
+            Tile {
+                enabled: !!center.mic
+                selected: center.mic?.muted ?? false
+                icon: Quickshell.iconPath(selected ? "microphone-sensitivity-muted" : "audio-input-microphone")
+                label: selected ? Language.pick("Mic muted", "Микрофон выкл.") : Language.pick("Microphone", "Микрофон")
+                onClicked: center.mic.muted = !center.mic.muted
+            }
+            Tile {
+                label: Language.pick("Mixer…", "Микшер…")
+                icon: Quickshell.iconPath("multimedia-volume-control")
+                onClicked: center.execute(["pavucontrol"])
+            }
+        }
+        Repeater {
+            model: Mpris.players.values
+            delegate: MediaRow {
+                required property var modelData
+                Layout.fillWidth: true
+                player: modelData
+                colors: center.colors
+            }
+        }
+        Rule {}
+        RowLayout {
+            Layout.fillWidth: true
+            Heading { text: Language.pick("Power profile", "Режим питания") }
+            Text {
+                visible: center.battery?.isPresent ?? false
+                color: center.colors.muted
+                font.pixelSize: 13
+                text: (UPower.onBattery ? Language.pick("Battery", "Батарея") : Language.pick("Plugged in", "От сети"))
+                    + "  " + Math.round((center.battery?.percentage ?? 0) * 100) + "%"
+            }
+        }
+        GridLayout {
+            Layout.fillWidth: true
+            columns: width < 360 ? 1 : center.ui.profiles.length
+            columnSpacing: 6
+            Repeater {
+                model: center.ui.profiles
+                delegate: Tile {
+                    required property var modelData
+                    required property int index
+                    label: modelData[1]
+                    selected: index === center.ui.profileIndex
+                    onClicked: center.ui.setProfile(modelData[0])
+                }
+            }
+        }
+        Tile {
+            selected: center.ui.doNotDisturb
+            label: selected ? Language.pick("Do not disturb · On", "Не беспокоить · Вкл.")
+                            : Language.pick("Do not disturb · Off", "Не беспокоить · Выкл.")
+            onClicked: center.ui.toggleDnd()
+        }
+        Tile {
+            selected: center.ui.keepAwake
+            label: selected ? Language.pick("Keep awake · On", "Не засыпать · Вкл.")
+                            : Language.pick("Keep awake · Off", "Не засыпать · Выкл.")
+            onClicked: center.ui.toggleAwake()
+        }
+        Rule {}
+        Heading { text: Language.pick("Session", "Сеанс") }
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 8
+            Tile {
+                label: Language.pick("Lock screen", "Блокировка")
+                icon: Quickshell.iconPath("system-lock-screen")
+                onClicked: center.execute(["systemctl", "--user", "start", "niri-lock.service"])
+            }
+            Tile {
+                label: Language.pick("Log out…", "Выйти…")
+                icon: Quickshell.iconPath("system-log-out")
+                onClicked: center.execute(["niri", "msg", "action", "quit"])
+            }
+        }
+        Tile {
+            icon: Quickshell.iconPath("preferences-system")
+            label: Language.pick("Settings", "Настройки")
+            onClicked: center.openSettings()
+        }
+    }
+}
