@@ -295,14 +295,6 @@ PanelWindow {
                 onClicked: modelData.toggle()
             }
         }
-        BarChip {
-            colors: bar.colors
-            label: "VPN"
-            hint: Language.textFor("bar", "vpnHint")
-            ink: colors.accent
-            onClicked: bar.ui.toggle("vpn", bar.screen.name)
-            onRightClicked: Quickshell.execDetached(["nm-connection-editor"])
-        }
         Repeater {
             model: SystemTray.items
             delegate: Rectangle {

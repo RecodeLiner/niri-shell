@@ -7,10 +7,9 @@ Window {
     id: win
     required property var settings
     required property var colors
-    property int section: 0
+    property string section: "appearance"
     readonly property string icons: "file://" + Quickshell.env("NIRI_SETTINGS_ICONS") + "/"
-    readonly property var labels: [Language.textFor("settingsWindow", "appearance"),
-                                   Language.textFor("settingsWindow", "printers")]
+    readonly property var sections: ["appearance", "network", "printers"]
     title: Language.textFor("settingsWindow", "title")
     color: colors.surface
     palette: colors.controls
@@ -44,19 +43,19 @@ Window {
                     color: win.colors.ink
                 }
                 Repeater {
-                    model: win.labels
+                    model: win.sections
                     Chip {
-                        required property int index
                         required property string modelData
                         Layout.fillWidth: true
                         Layout.preferredHeight: 38
                         colors: win.colors
                         alignLeft: true
-                        selected: win.section === index
-                        icon: win.icons + (index === 0 ? "apps/preferences-desktop-wallpaper.svg" : "devices/printer.svg")
+                        selected: win.section === modelData
+                        icon: modelData === "network" ? Quickshell.iconPath("preferences-system-network")
+                              : win.icons + (modelData === "appearance" ? "apps/preferences-desktop-wallpaper.svg" : "devices/printer.svg")
                         iconSize: 20
-                        label: modelData
-                        onClicked: win.section = index
+                        label: Language.textFor("settingsWindow", modelData)
+                        onClicked: win.section = modelData
                     }
                 }
                 Item { Layout.fillHeight: true }
@@ -71,7 +70,7 @@ Window {
                 Layout.fillWidth: true
                 Text {
                     Layout.fillWidth: true
-                    text: win.labels[win.section]
+                    text: Language.textFor("settingsWindow", win.section)
                     font.pixelSize: 21
                     font.weight: Font.DemiBold
                     color: win.colors.ink
@@ -87,17 +86,24 @@ Window {
                 id: appearance
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                visible: win.section === 0
+                visible: win.section === "appearance"
                 host: win
                 settings: win.settings
+                colors: win.colors
+            }
+            NetworkPage {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                visible: win.section === "network"
+                opened: win.active && win.section === "network"
                 colors: win.colors
             }
             PrintersPage {
                 icons: win.icons
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                visible: win.section === 1
-                opened: win.visible && win.section === 1
+                visible: win.section === "printers"
+                opened: win.visible && win.section === "printers"
                 colors: win.colors
             }
         }

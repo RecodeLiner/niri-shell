@@ -43,8 +43,7 @@
     "overviewHint": "Win + Space · Right-click for overview",
     "shortcuts": "Shortcuts",
     "toggleHint": " · Middle-click to toggle",
-    "volumeHint": "Control Center · Scroll for volume",
-    "vpnHint": "VPN profiles · Right-click for network settings"
+    "volumeHint": "Control Center · Scroll for volume"
   },
   "catalog": {
     "all": "All apps",
@@ -134,6 +133,10 @@
     "previous": "Previous month",
     "today": "Today"
   },
+  "network": {
+    "offline": "No active connections",
+    "unavailable": "Unavailable"
+  },
   "notice": {
     "notification": "Notification",
     "open": "Open"
@@ -166,6 +169,7 @@
   "settingsWindow": {
     "appearance": "Appearance",
     "close": "Close",
+    "network": "Network",
     "printers": "Printers",
     "title": "Settings"
   },
@@ -212,7 +216,6 @@
     "actionFailed": "NetworkManager could not complete the request. Check the connection in the connection editor.",
     "connect": "Connect",
     "disconnect": "Disconnect",
-    "edit": "Edit connections…",
     "empty": "No saved VPN profiles.",
     "loadFailed": "Could not load VPN profiles from NetworkManager.",
     "loading": "Loading…",

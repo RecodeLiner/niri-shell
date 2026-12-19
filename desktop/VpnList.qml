@@ -8,8 +8,6 @@ ColumnLayout {
     id: vpn
     required property var colors
     required property bool opened
-    signal selected(var command)
-    signal closeRequested()
     property var profiles: []
     property string message: ""
     spacing: 10
@@ -23,12 +21,14 @@ ColumnLayout {
         }
         return rows
     }
-    onOpenedChanged: {
+    function refresh() {
         if (!opened) return
         profiles = []
         message = Language.textFor("vpnList", "loading")
         scan.running = true
     }
+    onOpenedChanged: if (opened) refresh()
+    Component.onCompleted: if (opened && !scan.running) refresh()
     Process {
         id: scan
         environment: ({LC_ALL: "C"})
@@ -88,7 +88,7 @@ ColumnLayout {
                     enabled: !action.running
                     label: Language.textFor("vpnList", "password")
                     // Let nmcli read secrets directly from a terminal, outside Quickshell.
-                    onClicked: vpn.selected(["foot", "--hold", "--title=VPN",
+                    onClicked: Quickshell.execDetached(["foot", "--hold", "--title=VPN",
                         "nmcli", "--ask", "connection", "up", "uuid", row.modelData.uuid])
                 }
                 Chip {
@@ -99,15 +99,9 @@ ColumnLayout {
                     onClicked: {
                         action.exec(["nmcli", "connection", row.modelData.active ? "down" : "up",
                             "uuid", row.modelData.uuid])
-                        vpn.closeRequested()
                     }
                 }
             }
         }
-    }
-    Chip {
-        colors: vpn.colors
-        label: Language.textFor("vpnList", "edit")
-        onClicked: vpn.selected(["nm-connection-editor"])
     }
 }

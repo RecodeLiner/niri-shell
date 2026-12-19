@@ -61,14 +61,10 @@ PanelWindow {
             onTriggered: drawerRoot.ui.pins.toggle(appMenu.appId)
         }
     }
-    property bool vpnFromControls: false
     function closeMenu() { ui.menu = "" }
     function escapeMenu() {
         if (power.pending) power.pending = null
-        else if (vpnFromControls && page === "vpn") {
-            vpnFromControls = false
-            ui.menu = "session"
-        } else closeMenu()
+        else closeMenu()
     }
     function launch(app) {
         if (!app) return
@@ -80,7 +76,7 @@ PanelWindow {
         Quickshell.execDetached(command)
     }
     onOpenedChanged: {
-        if (!opened) { vpnFromControls = false; appMenu.close(); return }
+        if (!opened) { appMenu.close(); return }
         if (apps || shortcuts) favorites.positionViewAtBeginning()
         if (apps) {
             catalog.selected = "all"
@@ -118,12 +114,6 @@ PanelWindow {
             spacing: 10
             RowLayout {
                 Layout.fillWidth: true
-                Chip {
-                    visible: drawerRoot.vpnFromControls && drawerRoot.page === "vpn"
-                    colors: drawerRoot.colors
-                    label: "←"
-                    onClicked: drawerRoot.escapeMenu()
-                }
                 Text {
                     Layout.fillWidth: true
                     font.pixelSize: 18
@@ -132,7 +122,7 @@ PanelWindow {
                     text: drawerRoot.calendar ? Language.textFor("menuLayer", "calendar")
                           : drawerRoot.shortcuts ? (favorites.hoveredName || Language.textFor("menuLayer", "shortcuts"))
                           : drawerRoot.page === "clipboard" ? Language.textFor("menuLayer", "clipboard")
-                          : drawerRoot.apps ? Language.textFor("menuLayer", "applications") : drawerRoot.page === "inbox" ? Language.textFor("menuLayer", "notifications") : drawerRoot.page === "vpn" ? "VPN" : Language.textFor("menuLayer", "controlCenter")
+                          : drawerRoot.apps ? Language.textFor("menuLayer", "applications") : drawerRoot.page === "inbox" ? Language.textFor("menuLayer", "notifications") : Language.textFor("menuLayer", "controlCenter")
                 }
                 Chip {
                     colors: drawerRoot.colors
@@ -452,15 +442,6 @@ PanelWindow {
                 opened: drawerRoot.opened && drawerRoot.page === "clipboard"
                 onCloseRequested: drawerRoot.closeMenu()
             }
-            VpnList {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                colors: drawerRoot.colors
-                visible: drawerRoot.page === "vpn"
-                opened: drawerRoot.opened && drawerRoot.page === "vpn"
-                onCloseRequested: drawerRoot.closeMenu()
-                onSelected: command => drawerRoot.run(command)
-            }
             ControlCenter {
                 id: controls
                 visible: drawerRoot.page === "session"
@@ -470,10 +451,9 @@ PanelWindow {
                 ui: drawerRoot.ui
                 onExecute: command => drawerRoot.run(command)
                 onOpenSettings: drawerRoot.ui.openSettings()
-                onOpenVpn: {
+                onOpenNetwork: {
                     power.pending = null
-                    drawerRoot.vpnFromControls = true
-                    drawerRoot.ui.menu = "vpn"
+                    drawerRoot.ui.openSettings("network")
                 }
             }
             PowerActions {

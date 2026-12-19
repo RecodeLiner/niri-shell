@@ -22,9 +22,10 @@ ShellRoot {
         target: "settings"
         function open(): void { shell.openSettings() }
     }
-    function openSettings() {
+    function openSettings(section = "") {
         menu = ""
         settingsWindow.active = true
+        if (section) settingsWindow.item.section = section
         settingsWindow.item.show()
         settingsWindow.item.requestActivate()
     }

@@ -14,7 +14,7 @@ Flickable {
     required property var colors
     required property var ui
     signal execute(var command)
-    signal openVpn()
+    signal openNetwork()
     signal openSettings()
     readonly property var sink: Pipewire.defaultAudioSink?.audio ?? null
     readonly property var mic: Pipewire.defaultAudioSource?.audio ?? null
@@ -155,14 +155,10 @@ Flickable {
                 onConfigure: center.execute(["blueman-manager"])
             }
             Tile {
-                icon: Quickshell.iconPath("network-vpn")
-                label: Language.textFor("controlCenter", "vpnProfiles")
-                onClicked: center.openVpn()
-            }
-            Tile {
+                Layout.columnSpan: parent.columns
                 icon: Quickshell.iconPath("preferences-system-network")
-                label: Language.textFor("controlCenter", "editConnections")
-                onClicked: center.execute(["nm-connection-editor"])
+                label: Language.textFor("settingsWindow", "network")
+                onClicked: center.openNetwork()
             }
         }
         Rule {}
