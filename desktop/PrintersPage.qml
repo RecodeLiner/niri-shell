@@ -47,30 +47,30 @@ ColumnLayout {
         id: setDefault
         onExited: code => {
             if (code !== 0) Quickshell.execDetached(["notify-send", page.titleText,
-                Language.pick("Could not change the default printer", "Не удалось изменить принтер по умолчанию")])
+                Language.textFor("printersPage", "changeDefaultFailed")])
             page.refresh()
         }
     }
-    readonly property string titleText: Language.pick("Printers", "Принтеры")
+    readonly property string titleText: Language.textFor("printersPage", "title")
     RowLayout {
         Layout.fillWidth: true
         Text {
             Layout.fillWidth: true
             color: page.colors.muted
-            text: scan.running ? Language.pick("Checking…", "Проверка…")
-                : page.online ? Language.pick("CUPS is available", "CUPS доступен")
-                              : Language.pick("CUPS is unavailable", "CUPS недоступен")
+            text: scan.running ? Language.textFor("printersPage", "checking")
+                : page.online ? Language.textFor("printersPage", "available")
+                              : Language.textFor("printersPage", "unavailable")
         }
         Chip {
             colors: page.colors
             enabled: !scan.running
-            label: Language.pick("Refresh", "Обновить")
+            label: Language.textFor("printersPage", "refresh")
             onClicked: page.refresh()
         }
         Chip {
             colors: page.colors
             selected: true
-            label: Language.pick("Add or manage…", "Добавить или настроить…")
+            label: Language.textFor("printersPage", "manage")
             onClicked: Quickshell.execDetached(["system-config-printer"])
         }
     }
@@ -108,17 +108,17 @@ ColumnLayout {
                     }
                     Text {
                         color: row.modelData.paused ? page.colors.warning : page.colors.muted
-                        text: (row.modelData.paused ? Language.pick("Paused", "Приостановлен")
-                             : row.modelData.printing ? Language.pick("Printing", "Печатает")
-                             : Language.pick("Idle", "Ожидает"))
-                             + "  ·  " + Language.pick("Jobs: ", "Заданий: ") + row.modelData.count
+                        text: (row.modelData.paused ? Language.textFor("printersPage", "paused")
+                             : row.modelData.printing ? Language.textFor("printersPage", "printing")
+                             : Language.textFor("printersPage", "idle"))
+                             + "  ·  " + Language.textFor("printersPage", "jobs").arg(row.modelData.count)
                     }
                 }
                 Chip {
                     colors: page.colors
                     selected: row.modelData.name === page.preferred
-                    label: selected ? Language.pick("Default", "По умолчанию")
-                                    : Language.pick("Set as default", "Сделать основным")
+                    label: selected ? Language.textFor("printersPage", "default")
+                                    : Language.textFor("printersPage", "setDefault")
                     enabled: !selected && !setDefault.running
                     onClicked: setDefault.exec(["lpoptions", "-d", row.modelData.name])
                 }
@@ -131,15 +131,14 @@ ColumnLayout {
             wrapMode: Text.Wrap
             color: page.colors.muted
             visible: !scan.running && !list.count
-            text: page.online ? Language.pick("No printers configured. Choose “Add or manage…” to add one.",
-                                              "Принтеры не настроены. Нажми «Добавить или настроить…».")
-                              : Language.pick("Could not connect to the print service.", "Не удалось подключиться к службе печати.")
+            text: page.online ? Language.textFor("printersPage", "empty")
+                              : Language.textFor("printersPage", "offline")
         }
     }
     Chip {
         colors: page.colors
         icon: page.icons + "devices/scanner.svg"
-        label: Language.pick("Scan with NAPS2…", "Сканировать в NAPS2…")
+        label: Language.textFor("printersPage", "scan")
         onClicked: Quickshell.execDetached(["naps2"])
     }
 }

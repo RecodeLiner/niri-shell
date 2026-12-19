@@ -8,7 +8,7 @@ ColumnLayout {
     property int offset: 0
     readonly property date first: new Date(today.getFullYear(), today.getMonth() + offset, 1, 12)
     readonly property int leading: (first.getDay() + 6) % 7
-    readonly property var locale: Qt.locale(Language.pick("en_GB", "ru_RU"))
+    readonly property var locale: Language.dateLocale
     spacing: 4
     onVisibleChanged: if (visible) {
         const now = new Date()
@@ -39,19 +39,19 @@ ColumnLayout {
         Chip {
             colors: view.colors
             label: "‹"
-            Accessible.name: Language.pick("Previous month", "Предыдущий месяц")
+            Accessible.name: Language.textFor("monthView", "previous")
             onClicked: view.offset--
         }
         Chip {
             colors: view.colors
-            label: Language.pick("Today", "Сегодня")
+            label: Language.textFor("monthView", "today")
             ink: colors.accent
             onClicked: view.offset = 0
         }
         Chip {
             colors: view.colors
             label: "›"
-            Accessible.name: Language.pick("Next month", "Следующий месяц")
+            Accessible.name: Language.textFor("monthView", "next")
             onClicked: view.offset++
         }
     }

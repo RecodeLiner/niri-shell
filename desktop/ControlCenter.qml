@@ -132,7 +132,7 @@ Flickable {
         id: groups
         width: center.width - (center.contentHeight > center.height ? 12 : 0)
         spacing: 8
-        Heading { text: Language.pick("Connections", "Подключения") }
+        Heading { text: Language.textFor("controlCenter", "connections") }
         GridLayout {
             Layout.fillWidth: true
             columns: width < 360 ? 1 : 2
@@ -156,31 +156,31 @@ Flickable {
             }
             Tile {
                 icon: Quickshell.iconPath("network-vpn")
-                label: Language.pick("VPN profiles", "Профили VPN")
+                label: Language.textFor("controlCenter", "vpnProfiles")
                 onClicked: center.openVpn()
             }
             Tile {
                 icon: Quickshell.iconPath("preferences-system-network")
-                label: Language.pick("Connections…", "Настройки сети…")
+                label: Language.textFor("controlCenter", "editConnections")
                 onClicked: center.execute(["nm-connection-editor"])
             }
         }
         Rule {}
         Brightness {
             id: brightness
-            onFailed: Quickshell.execDetached(["notify-send", Language.pick("Brightness", "Яркость"),
-                Language.pick("Unable to set display brightness", "Не удалось изменить яркость экрана")])
+            onFailed: Quickshell.execDetached(["notify-send", Language.textFor("controlCenter", "brightness"),
+                Language.textFor("controlCenter", "brightnessFailed")])
         }
         RowLayout {
             visible: brightness.percent >= 0
             Layout.fillWidth: true
             Heading {
                 Layout.fillWidth: false
-                text: Language.pick("Brightness", "Яркость")
+                text: Language.textFor("controlCenter", "brightness")
             }
             LevelSlider {
                 id: displayLevel
-                Accessible.name: Language.pick("Display brightness", "Яркость экрана")
+                Accessible.name: Language.textFor("controlCenter", "displayBrightness")
                 from: 1
                 to: 100
                 stepSize: 1
@@ -195,7 +195,7 @@ Flickable {
             }
         }
         Rule { visible: brightness.percent >= 0 }
-        Heading { text: Language.pick("Sound", "Звук") }
+        Heading { text: Language.textFor("controlCenter", "sound") }
         RowLayout {
             Layout.fillWidth: true
             Chip {
@@ -206,7 +206,7 @@ Flickable {
                 onClicked: center.sink.muted = !center.sink.muted
             }
             LevelSlider {
-                Accessible.name: Language.pick("Volume", "Громкость")
+                Accessible.name: Language.textFor("controlCenter", "volume")
                 enabled: !!center.sink
                 value: center.sink?.volume ?? 0
                 onMoved: if (center.sink) center.sink.volume = value
@@ -225,11 +225,11 @@ Flickable {
                 enabled: !!center.mic
                 selected: center.mic?.muted ?? false
                 icon: Quickshell.iconPath(selected ? "microphone-sensitivity-muted" : "audio-input-microphone")
-                label: selected ? Language.pick("Mic muted", "Микрофон выкл.") : Language.pick("Microphone", "Микрофон")
+                label: selected ? Language.textFor("controlCenter", "micMuted") : Language.textFor("controlCenter", "microphone")
                 onClicked: center.mic.muted = !center.mic.muted
             }
             Tile {
-                label: Language.pick("Mixer…", "Микшер…")
+                label: Language.textFor("controlCenter", "mixer")
                 icon: Quickshell.iconPath("multimedia-volume-control")
                 onClicked: center.execute(["pavucontrol"])
             }
@@ -246,12 +246,12 @@ Flickable {
         Rule {}
         RowLayout {
             Layout.fillWidth: true
-            Heading { text: Language.pick("Power profile", "Режим питания") }
+            Heading { text: Language.textFor("controlCenter", "powerProfile") }
             Text {
                 visible: center.battery?.isPresent ?? false
                 color: center.colors.muted
                 font.pixelSize: 13
-                text: (UPower.onBattery ? Language.pick("Battery", "Батарея") : Language.pick("Plugged in", "От сети"))
+                text: (UPower.onBattery ? Language.textFor("controlCenter", "battery") : Language.textFor("controlCenter", "pluggedIn"))
                     + "  " + Math.round((center.battery?.percentage ?? 0) * 100) + "%"
             }
         }
@@ -272,35 +272,35 @@ Flickable {
         }
         Tile {
             selected: center.ui.doNotDisturb
-            label: selected ? Language.pick("Do not disturb · On", "Не беспокоить · Вкл.")
-                            : Language.pick("Do not disturb · Off", "Не беспокоить · Выкл.")
+            label: selected ? Language.textFor("controlCenter", "dndOn")
+                            : Language.textFor("controlCenter", "dndOff")
             onClicked: center.ui.toggleDnd()
         }
         Tile {
             selected: center.ui.keepAwake
-            label: selected ? Language.pick("Keep awake · On", "Не засыпать · Вкл.")
-                            : Language.pick("Keep awake · Off", "Не засыпать · Выкл.")
+            label: selected ? Language.textFor("controlCenter", "awakeOn")
+                            : Language.textFor("controlCenter", "awakeOff")
             onClicked: center.ui.toggleAwake()
         }
         Rule {}
-        Heading { text: Language.pick("Session", "Сеанс") }
+        Heading { text: Language.textFor("controlCenter", "session") }
         RowLayout {
             Layout.fillWidth: true
             spacing: 8
             Tile {
-                label: Language.pick("Lock screen", "Блокировка")
+                label: Language.textFor("controlCenter", "lock")
                 icon: Quickshell.iconPath("system-lock-screen")
                 onClicked: center.execute(["systemctl", "--user", "start", "niri-lock.service"])
             }
             Tile {
-                label: Language.pick("Log out…", "Выйти…")
+                label: Language.textFor("controlCenter", "logout")
                 icon: Quickshell.iconPath("system-log-out")
                 onClicked: center.execute(["niri", "msg", "action", "quit"])
             }
         }
         Tile {
             icon: Quickshell.iconPath("preferences-system")
-            label: Language.pick("Settings", "Настройки")
+            label: Language.textFor("controlCenter", "settings")
             onClicked: center.openSettings()
         }
     }

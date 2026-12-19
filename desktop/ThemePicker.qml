@@ -33,7 +33,7 @@ ColumnLayout {
         Layout.fillWidth: true
         Text {
             Layout.fillWidth: true
-            text: Language.pick("Theme", "Тема")
+            text: Language.textFor("themePicker", "theme")
             color: picker.colors.ink
             font.weight: Font.DemiBold
         }
@@ -43,8 +43,13 @@ ColumnLayout {
                 required property string modelData
                 required property int index
                 colors: picker.colors
-                label: Language.pick(["Auto", "Light", "Dark", "Schedule", "Location"],
-                                     ["Авто", "Светлая", "Тёмная", "Время", "Координаты"])[index]
+                label: [
+                    Language.textFor("themePicker", "auto"),
+                    Language.textFor("themePicker", "light"),
+                    Language.textFor("themePicker", "dark"),
+                    Language.textFor("themePicker", "schedule"),
+                    Language.textFor("themePicker", "location")
+                ][index]
                 selected: picker.editing === modelData
                 onClicked: picker.choose(modelData)
             }
@@ -64,20 +69,20 @@ ColumnLayout {
         Layout.fillWidth: true
         Field {
             id: first
-            placeholderText: picker.byTime ? Language.pick("Light HH:mm", "Светлая ЧЧ:ММ")
-                                           : Language.pick("Latitude ±90°", "Широта ±90°")
+            placeholderText: picker.byTime ? Language.textFor("themePicker", "lightTime")
+                                           : Language.textFor("themePicker", "latitude")
         }
         Field {
             id: second
-            placeholderText: picker.byTime ? Language.pick("Dark HH:mm", "Тёмная ЧЧ:ММ")
-                                           : Language.pick("Longitude ±180°", "Долгота ±180°")
+            placeholderText: picker.byTime ? Language.textFor("themePicker", "darkTime")
+                                           : Language.textFor("themePicker", "longitude")
         }
         Chip {
             id: apply
             colors: picker.colors
             readonly property bool saved: picker.settings.themeMode === picker.editing
                 && picker.pair === (picker.byTime ? picker.settings.schedule : picker.settings.coordinates)
-            label: saved ? Language.pick("Applied", "Применено") : Language.pick("Apply", "Применить")
+            label: saved ? Language.textFor("themePicker", "applied") : Language.textFor("themePicker", "apply")
             enabled: picker.valid && !saved
             opacity: enabled ? 1 : 0.5
             onClicked: picker.settings.setThemeMode(picker.editing, picker.pair)

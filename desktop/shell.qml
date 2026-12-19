@@ -77,10 +77,38 @@ ShellRoot {
         launch(app, action)
     }
     Desktop { id: desktop }
-    LazyLoader {
-        id: stream
-        source: Quickshell.env("NIRI_GAME_STREAM") === "true" ? "Stream.qml" : ""
-        active: source !== ""
+    FileView {
+        id: widgetFile
+        path: Quickshell.env("NIRI_SHELL_WIDGETS") || ""
+        blockLoading: true
+        printErrors: path !== ""
+        readonly property var widgets: {
+            if (!path) return []
+            try {
+                const entries = JSON.parse(text())
+                return Array.isArray(entries) ? entries : []
+            } catch (error) {
+                console.warn("Invalid service widgets", error)
+                return []
+            }
+        }
+    }
+    // One observer per service widget, shared across all outputs.
+    Variants {
+        id: serviceWidgets
+        model: widgetFile.widgets
+        delegate: ServiceWidget {}
+    }
+    IpcHandler {
+        target: "language"
+        function set(tag: string): void { Language.preference = Language.normalize(tag) || "auto" }
+        function translations(): string {
+            const widgets = Object.create(null)
+            for (const entry of widgetFile.widgets) widgets[entry.id] = entry.translations
+            const shared = Object.create(null)
+            for (const [tag, data] of Object.entries(Language.catalogs)) shared[tag] = data.shared || {}
+            return JSON.stringify({ shell: Language.catalogs, shared, widgets }, null, 2)
+        }
     }
     PwObjectTracker { objects: [Pipewire.defaultAudioSink, Pipewire.defaultAudioSource].filter(Boolean) }
     SystemClock { id: clock; precision: SystemClock.Seconds }
@@ -106,9 +134,9 @@ ShellRoot {
         function toggle(): void { shell.toggle("clipboard", shell.focused) }
     }
     readonly property var profiles: [
-        [PowerProfile.PowerSaver, Language.pick("Power saver", "Экономия")],
-        [PowerProfile.Balanced, Language.pick("Balanced", "Баланс")],
-        [PowerProfile.Performance, Language.pick("Performance", "Максимум")]
+        [PowerProfile.PowerSaver, Language.textFor("shell", "powerSaver")],
+        [PowerProfile.Balanced, Language.textFor("shell", "balanced")],
+        [PowerProfile.Performance, Language.textFor("shell", "performance")]
     ].slice(0, PowerProfiles.hasPerformanceProfile ? 3 : 2)
     readonly property int profileIndex: profiles.findIndex(p => p[0] === PowerProfiles.profile)
     readonly property string profileName: profiles[profileIndex]?.[1] ?? ""
@@ -124,7 +152,7 @@ ShellRoot {
         target: PowerProfiles
         function onProfileChanged() {
             if (!shell.menu && shell.profileName)
-                Quickshell.execDetached(["notify-send", "-t", "1800", Language.pick("Power profile", "Профиль питания"), shell.profileName])
+                Quickshell.execDetached(["notify-send", "-t", "1800", Language.textFor("shell", "powerProfile"), shell.profileName])
         }
     }
 
@@ -196,7 +224,7 @@ ShellRoot {
                 ui: shell
                 colors: paletteState
                 wm: desktop
-                streaming: stream.item
+                widgets: serviceWidgets.instances
                 time: clock.date
                 count: inbox.trackedNotifications.values.length
                 onFirstFrame: {

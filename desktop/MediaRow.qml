@@ -42,20 +42,20 @@ RowLayout {
     }
     Transport {
         icon: Quickshell.iconPath("media-skip-backward")
-        Accessible.name: Language.pick("Previous track", "Предыдущий трек")
+        Accessible.name: Language.textFor("mediaRow", "previous")
         enabled: media.player?.canGoPrevious ?? false
         onClicked: media.player.previous()
     }
     Transport {
         selected: true
         icon: Quickshell.iconPath(media.player?.isPlaying ? "media-playback-pause" : "media-playback-start")
-        Accessible.name: media.player?.isPlaying ? Language.pick("Pause", "Пауза") : Language.pick("Play", "Воспроизвести")
+        Accessible.name: media.player?.isPlaying ? Language.textFor("mediaRow", "pause") : Language.textFor("mediaRow", "play")
         enabled: media.player?.canTogglePlaying ?? false
         onClicked: media.player.togglePlaying()
     }
     Transport {
         icon: Quickshell.iconPath("media-skip-forward")
-        Accessible.name: Language.pick("Next track", "Следующий трек")
+        Accessible.name: Language.textFor("mediaRow", "next")
         enabled: media.player?.canGoNext ?? false
         onClicked: media.player.next()
     }

@@ -1,0 +1,222 @@
+{
+  "appearance": {
+    "readWallpaperFailed": "Could not read the wallpaper",
+    "saveSettingsFailed": "Could not save appearance settings"
+  },
+  "appearancePage": {
+    "accentColor": "Accent color",
+    "apply": "Apply",
+    "browseWallpaper": "Choose wallpaper…",
+    "chooseColor": "Choose color…",
+    "chooseWallpaper": "Choose wallpaper",
+    "customHex": "Custom accent in hex",
+    "fromWallpaper": "From wallpaper",
+    "imageUnavailable": "Image unavailable",
+    "images": "Images",
+    "mountains": "Mountains",
+    "panelAndMenus": "Panel and menus",
+    "radius": "Corner radius",
+    "reset": "Reset style",
+    "solidBackground": "Solid background",
+    "transparency": "Transparency"
+  },
+  "auth": {
+    "authFailed": "Authentication failed",
+    "caps": "Caps Lock",
+    "console": "Console",
+    "password": "Password",
+    "powerFailed": "Power action unavailable",
+    "preview": "Preview · sign-in unavailable",
+    "retry": "Unlock failed · retrying…",
+    "signIn": "Sign in",
+    "signInFailed": "Sign-in failed. Press Enter to retry.",
+    "starting": "Starting Niri…",
+    "touch": "Touch your security key"
+  },
+  "bar": {
+    "apps": "☰   Apps",
+    "calendarHint": "Calendar · Right-click for notifications",
+    "capsLock": "Caps Lock is on",
+    "controls": "Controls",
+    "keepAwakeOff": "Keep awake: off",
+    "keepAwakeOn": "Keep awake: on",
+    "overviewHint": "Win + Space · Right-click for overview",
+    "shortcuts": "Shortcuts",
+    "toggleHint": " · Middle-click to toggle",
+    "volumeHint": "Control Center · Scroll for volume",
+    "vpnHint": "VPN profiles · Right-click for network settings"
+  },
+  "catalog": {
+    "all": "All apps",
+    "chat": "Communication",
+    "dev": "Development",
+    "games": "Games",
+    "graphics": "Graphics",
+    "media": "Media",
+    "office": "Office",
+    "other": "Other",
+    "study": "Education",
+    "system": "System",
+    "tools": "Utilities",
+    "web": "Internet"
+  },
+  "clipboardHistory": {
+    "actionFailed": "Action failed",
+    "clearAll": "Clear all",
+    "confirmClear": "Confirm clear",
+    "copyHint": "Enter to copy · Ctrl+V to paste",
+    "empty": "Clipboard history is empty",
+    "emptySearch": "No matches",
+    "image": "Image · %1",
+    "remove": "Remove entry",
+    "search": "Search clipboard…",
+    "whitespace": "Whitespace"
+  },
+  "confirmPower": {
+    "restart": "Confirm Restart",
+    "shutdown": "Confirm Shut down",
+    "sleep": "Confirm Sleep"
+  },
+  "controlCenter": {
+    "awakeOff": "Keep awake · Off",
+    "awakeOn": "Keep awake · On",
+    "battery": "Battery",
+    "brightness": "Brightness",
+    "brightnessFailed": "Unable to set display brightness",
+    "connections": "Connections",
+    "displayBrightness": "Display brightness",
+    "dndOff": "Do not disturb · Off",
+    "dndOn": "Do not disturb · On",
+    "editConnections": "Connections…",
+    "lock": "Lock screen",
+    "logout": "Log out…",
+    "micMuted": "Mic muted",
+    "microphone": "Microphone",
+    "mixer": "Mixer…",
+    "pluggedIn": "Plugged in",
+    "powerProfile": "Power profile",
+    "session": "Session",
+    "settings": "Settings",
+    "sound": "Sound",
+    "volume": "Volume",
+    "vpnProfiles": "VPN profiles"
+  },
+  "favorites": {
+    "saveFailed": "Could not save the app list"
+  },
+  "mediaRow": {
+    "next": "Next track",
+    "pause": "Pause",
+    "play": "Play",
+    "previous": "Previous track"
+  },
+  "menuLayer": {
+    "addFavorite": "Add to Favorites",
+    "addShortcut": "Add shortcut",
+    "applications": "Applications",
+    "calendar": "Calendar",
+    "clearAll": "Clear all",
+    "clipboard": "Clipboard",
+    "controlCenter": "Control Center",
+    "dnd": "Do not disturb",
+    "emptySearch": "No matches",
+    "favorites": "Favorites",
+    "noNotifications": "No notifications",
+    "notifications": "Notifications",
+    "removeFavorite": "Remove from Favorites",
+    "removeShortcut": "Remove shortcut",
+    "searchIn": "Search in %1",
+    "shortcutHint": "Right-click an app to add a shortcut.",
+    "shortcuts": "Shortcuts"
+  },
+  "monthView": {
+    "next": "Next month",
+    "previous": "Previous month",
+    "today": "Today"
+  },
+  "notice": {
+    "notification": "Notification",
+    "open": "Open"
+  },
+  "powerActions": {
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "restart": "Restart",
+    "shutdown": "Shut down",
+    "sleep": "Sleep"
+  },
+  "printersPage": {
+    "available": "CUPS is available",
+    "changeDefaultFailed": "Could not change the default printer",
+    "checking": "Checking…",
+    "default": "Default",
+    "empty": "No printers configured. Choose “Add or manage…” to add one.",
+    "idle": "Idle",
+    "jobs": "Jobs: %1",
+    "manage": "Add or manage…",
+    "offline": "Could not connect to the print service.",
+    "paused": "Paused",
+    "printing": "Printing",
+    "refresh": "Refresh",
+    "scan": "Scan with NAPS2…",
+    "setDefault": "Set as default",
+    "title": "Printers",
+    "unavailable": "CUPS is unavailable"
+  },
+  "settingsWindow": {
+    "appearance": "Appearance",
+    "close": "Close",
+    "printers": "Printers",
+    "title": "Settings"
+  },
+  "shared": {
+    "failed": "Could not toggle the service.",
+    "off": "Off",
+    "on": "On",
+    "start": "Start",
+    "stop": "Stop"
+  },
+  "shell": {
+    "balanced": "Balanced",
+    "performance": "Performance",
+    "powerProfile": "Power profile",
+    "powerSaver": "Power saver"
+  },
+  "taskMenu": {
+    "addShortcut": "Add shortcut",
+    "cancel": "Cancel",
+    "closeWindow": "Close window",
+    "endProcess": "End process",
+    "endWarning": "All windows of this process will close. Unsaved changes will be lost.",
+    "forceQuit": "Force quit",
+    "newWindow": "New window",
+    "open": "Open",
+    "removeShortcut": "Remove shortcut",
+    "switchWindow": "Switch to window"
+  },
+  "themePicker": {
+    "applied": "Applied",
+    "apply": "Apply",
+    "auto": "Auto",
+    "dark": "Dark",
+    "darkTime": "Dark HH:mm",
+    "latitude": "Latitude ±90°",
+    "light": "Light",
+    "lightTime": "Light HH:mm",
+    "location": "Location",
+    "longitude": "Longitude ±180°",
+    "schedule": "Schedule",
+    "theme": "Theme"
+  },
+  "vpnList": {
+    "actionFailed": "NetworkManager could not complete the request. Check the connection in the connection editor.",
+    "connect": "Connect",
+    "disconnect": "Disconnect",
+    "edit": "Edit connections…",
+    "empty": "No saved VPN profiles.",
+    "loadFailed": "Could not load VPN profiles from NetworkManager.",
+    "loading": "Loading…",
+    "password": "With password…",
+    "wait": "Please wait…"
+  }
+}

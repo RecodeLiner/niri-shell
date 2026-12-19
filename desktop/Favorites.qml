@@ -14,7 +14,7 @@ FileView {
     onSaveFailed: error => {
         console.warn("Cannot save launchers", path, error)
         Quickshell.execDetached(["notify-send", "Quickshell",
-            Language.pick("Could not save the app list", "Не удалось сохранить список приложений")])
+            Language.textFor("favorites", "saveFailed")])
     }
 
     // Only the first edit replaces the defaults. An empty array is intentional.

@@ -30,7 +30,7 @@ Item {
     Process {
         id: power
         onExited: (code, state) => {
-            if (code !== 0) root.status = "Power action unavailable"
+            if (code !== 0) root.status = Language.textFor("auth", "powerFailed")
         }
     }
     Timer { id: dismiss; interval: 4500; onTriggered: panel.confirm = "" }
@@ -84,7 +84,7 @@ Item {
     Row {
         anchors { top: parent.top; right: parent.right; margins: 32 }
         spacing: 18
-        LabelText { text: "Caps Lock"; visible: root.caps; color: "#ffd29d" }
+        LabelText { text: Language.textFor("auth", "caps"); visible: root.caps; color: "#ffd29d" }
         LabelText { text: root.layout; visible: !!root.layout; font.bold: true }
     }
 
@@ -100,7 +100,7 @@ Item {
         }
         LabelText {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: Qt.formatDate(clock.date, "dddd, d MMMM")
+            text: clock.date.toLocaleDateString(Language.dateLocale, "dddd, d MMMM")
             font.pixelSize: 19
             color: "#dce1f9"
         }
@@ -149,7 +149,7 @@ Item {
                 anchors.fill: input
                 horizontalAlignment: Text.AlignLeft
                 verticalAlignment: Text.AlignVCenter
-                text: panel.lockMode && !root.waiting ? "Touch your security key" : root.prompt
+                text: panel.lockMode && !root.waiting ? Language.textFor("auth", "touch") : root.prompt
                 elide: Text.ElideRight
                 visible: !input.text
                 color: colors.muted
@@ -158,7 +158,7 @@ Item {
                 id: submitButton
                 anchors { right: parent.right; rightMargin: 7; verticalCenter: parent.verticalCenter }
                 width: 44; height: 44
-                Accessible.name: "Sign in"
+                Accessible.name: Language.textFor("auth", "signIn")
                 onClicked: {
                     input.forceActiveFocus()
                     root.submit(input.text)
@@ -177,7 +177,7 @@ Item {
             wrapMode: Text.Wrap
             maximumLineCount: 2
             elide: Text.ElideRight
-            text: root.live ? root.status : "Preview · sign-in unavailable"
+            text: root.live ? root.status : Language.textFor("auth", "preview")
             style: Text.Outline
             styleColor: "#70101928"
         }
@@ -193,7 +193,7 @@ Item {
                 required property string modelData
                 required property int index
                 readonly property bool asking: panel.confirm === modelData
-                text: (asking ? "Confirm " : "") + ["Sleep", "Restart", "Shut down"][index]
+                text: Language.textFor(asking ? "confirmPower" : "powerActions", ["sleep", "restart", "shutdown"][index])
                 width: Math.min(152, (panel.width-40)/3)
                 height: 44
                 enabled: root.live && !power.running
@@ -226,7 +226,7 @@ Item {
         anchors { bottom: parent.bottom; left: parent.left; margins: 18 }
         font.pixelSize: 12
         color: "#b0bad3"
-        text: "F2  ·  Console"
+        text: "F2  ·  " + Language.textFor("auth", "console")
         visible: !panel.lockMode && panel.width > 760
     }
 }

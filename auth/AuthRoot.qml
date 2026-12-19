@@ -5,7 +5,7 @@ import Quickshell.Io
 
 ShellRoot {
     id: auth
-    property string prompt: "Password"
+    property string prompt: Language.textFor("auth", "password")
     property string status: ""
     property bool secret: true
     property bool waiting: false

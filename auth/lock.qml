@@ -44,7 +44,7 @@ AuthRoot {
         if (!lock.secure) return
         waiting = false
         clearFields()
-        status = "Unlock failed · retrying…"
+        status = Language.textFor("auth", "retry")
         retry.restart()
     }
     function submit(value) {

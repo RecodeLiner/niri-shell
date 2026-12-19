@@ -8,28 +8,28 @@ QtObject {
         .sort((a, b) => a.name.localeCompare(b.name))
     // An application can belong to several freedesktop categories.
     readonly property var groups: [
-        ["all", "All apps", "Все приложения", []],
-        ["dev", "Development", "Разработка", ["Development", "IDE"]],
-        ["web", "Internet", "Интернет", ["Network", "WebBrowser"]],
-        ["chat", "Communication", "Общение", ["Chat", "InstantMessaging", "Email", "VideoConference", "Telephony"]],
-        ["office", "Office", "Офис", ["Office"]],
-        ["media", "Media", "Мультимедиа", ["AudioVideo", "Audio", "Video"]],
-        ["graphics", "Graphics", "Графика", ["Graphics"]],
-        ["games", "Games", "Игры", ["Game"]],
-        ["study", "Education", "Образование", ["Education", "Science"]],
-        ["tools", "Utilities", "Утилиты", ["Utility", "FileManager", "TextEditor"]],
-        ["system", "System", "Система", ["System", "Settings"]],
-        ["other", "Other", "Прочее", []]
+        ["all", []],
+        ["dev", ["Development", "IDE"]],
+        ["web", ["Network", "WebBrowser"]],
+        ["chat", ["Chat", "InstantMessaging", "Email", "VideoConference", "Telephony"]],
+        ["office", ["Office"]],
+        ["media", ["AudioVideo", "Audio", "Video"]],
+        ["graphics", ["Graphics"]],
+        ["games", ["Game"]],
+        ["study", ["Education", "Science"]],
+        ["tools", ["Utility", "FileManager", "TextEditor"]],
+        ["system", ["System", "Settings"]],
+        ["other", []]
     ]
     readonly property var sections: groups.map(group => {
         const apps = entries.filter(app => {
             if (group[0] === "all") return true
             const tags = app.categories || []
             if (group[0] === "other")
-                return !groups.some(g => g[3].some(tag => tags.includes(tag)))
-            return group[3].some(tag => tags.includes(tag))
+                return !groups.some(g => g[1].some(tag => tags.includes(tag)))
+            return group[1].some(tag => tags.includes(tag))
         })
-        return {key: group[0], title: Language.pick(group[1], group[2]), apps: apps}
+        return {key: group[0], title: Language.textFor("catalog", group[0]), apps: apps}
     }).filter(g => g.key === "all" || g.apps.length > 0)
     readonly property var current: sections.find(g => g.key === selected) || sections[0]
     readonly property var results: {

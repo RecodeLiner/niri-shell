@@ -49,15 +49,15 @@ PanelWindow {
         MenuItem {
             visible: !drawerRoot.shortcuts
             enabled: !!drawerRoot.ui.favorites.ids
-            text: appMenu.pinned ? Language.pick("Remove from Favorites", "Убрать из избранного")
-                                 : Language.pick("Add to Favorites", "Добавить в избранное")
+            text: appMenu.pinned ? Language.textFor("menuLayer", "removeFavorite")
+                                 : Language.textFor("menuLayer", "addFavorite")
             onTriggered: drawerRoot.ui.favorites.toggle(appMenu.appId)
         }
         MenuItem {
             enabled: !!drawerRoot.ui.pins.ids
             text: drawerRoot.ui.pins.ids?.includes(appMenu.appId)
-                ? Language.pick("Remove shortcut", "Убрать из ярлыков")
-                : Language.pick("Add shortcut", "Добавить в ярлыки")
+                ? Language.textFor("menuLayer", "removeShortcut")
+                : Language.textFor("menuLayer", "addShortcut")
             onTriggered: drawerRoot.ui.pins.toggle(appMenu.appId)
         }
     }
@@ -129,15 +129,15 @@ PanelWindow {
                     font.pixelSize: 18
                     font.weight: Font.DemiBold
                     color: drawerRoot.colors.ink
-                    text: drawerRoot.calendar ? Language.pick("Calendar", "Календарь")
-                          : drawerRoot.shortcuts ? (favorites.hoveredName || Language.pick("Shortcuts", "Ярлыки"))
-                          : drawerRoot.page === "clipboard" ? Language.pick("Clipboard", "Буфер обмена")
-                          : drawerRoot.apps ? Language.pick("Applications", "Приложения") : drawerRoot.page === "inbox" ? Language.pick("Notifications", "Уведомления") : drawerRoot.page === "vpn" ? "VPN" : Language.pick("Control Center", "Центр управления")
+                    text: drawerRoot.calendar ? Language.textFor("menuLayer", "calendar")
+                          : drawerRoot.shortcuts ? (favorites.hoveredName || Language.textFor("menuLayer", "shortcuts"))
+                          : drawerRoot.page === "clipboard" ? Language.textFor("menuLayer", "clipboard")
+                          : drawerRoot.apps ? Language.textFor("menuLayer", "applications") : drawerRoot.page === "inbox" ? Language.textFor("menuLayer", "notifications") : drawerRoot.page === "vpn" ? "VPN" : Language.textFor("menuLayer", "controlCenter")
                 }
                 Chip {
                     colors: drawerRoot.colors
                     visible: drawerRoot.page === "inbox" && drawerRoot.notes.length > 0
-                    label: Language.pick("Clear all", "Очистить")
+                    label: Language.textFor("menuLayer", "clearAll")
                     onClicked: Array.from(drawerRoot.notes).forEach(n => n.dismiss())
                 }
                 Chip { colors: drawerRoot.colors; label: "✕"; onClicked: drawerRoot.closeMenu() }
@@ -151,7 +151,7 @@ PanelWindow {
                     elide: Text.ElideRight
                     textFormat: Text.PlainText
                     visible: !drawerRoot.shortcuts
-                    text: Language.pick("Favorites", "Избранное")
+                    text: Language.textFor("menuLayer", "favorites")
                           + (favorites.hoveredName ? "   ·   " + favorites.hoveredName : "")
                     color: drawerRoot.colors.muted
                     font.pixelSize: 13
@@ -271,7 +271,7 @@ PanelWindow {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
                 color: drawerRoot.colors.muted
-                text: Language.pick("Right-click an app to add a shortcut.", "Нажми ПКМ по приложению и выбери «Добавить в ярлыки».")
+                text: Language.textFor("menuLayer", "shortcutHint")
             }
             TextField {
                 palette: drawerRoot.colors.controls
@@ -282,7 +282,7 @@ PanelWindow {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 42
                 color: drawerRoot.colors.ink
-                placeholderText: Language.pick("Search in ", "Поиск в разделе «") + catalog.current.title + Language.pick("", "»")
+                placeholderText: Language.textFor("menuLayer", "searchIn").arg(catalog.current.title)
                 placeholderTextColor: drawerRoot.colors.muted
                 font.pixelSize: 15
                 leftPadding: 14
@@ -404,7 +404,7 @@ PanelWindow {
                         anchors.centerIn: parent
                         visible: results.count === 0
                         color: drawerRoot.colors.muted
-                        text: Language.pick("No matches", "Ничего не найдено")
+                        text: Language.textFor("menuLayer", "emptySearch")
                     }
                 }
             }
@@ -418,7 +418,7 @@ PanelWindow {
                 visible: drawerRoot.page === "inbox"
                 colors: drawerRoot.colors
                 selected: drawerRoot.ui.doNotDisturb
-                label: Language.pick("Do not disturb", "Не беспокоить")
+                label: Language.textFor("menuLayer", "dnd")
                 onClicked: drawerRoot.ui.toggleDnd()
             }
             ListView {
@@ -440,7 +440,7 @@ PanelWindow {
                     anchors.centerIn: parent
                     visible: history.count === 0
                     color: drawerRoot.colors.muted
-                    text: Language.pick("No notifications", "Новых уведомлений нет")
+                    text: Language.textFor("menuLayer", "noNotifications")
                 }
             }
             ClipboardHistory {

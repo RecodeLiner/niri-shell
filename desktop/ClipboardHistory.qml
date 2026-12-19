@@ -11,6 +11,10 @@ ColumnLayout {
     signal closeRequested()
     readonly property var base: ["cliphist", "-db-path", Quickshell.env("XDG_RUNTIME_DIR") + "/niri-clipboard/db"]
     property var entries: []
+    function entryTitle(entry) {
+        return entry.image ? Language.textFor("clipboardHistory", "image").arg(entry.image)
+                           : entry.content || Language.textFor("clipboardHistory", "whitespace")
+    }
     property bool confirmClear: false
     property bool failed: false
     spacing: 10
@@ -47,8 +51,7 @@ ColumnLayout {
                     const m = /^(\d+)\t(.*)$/.exec(line)
                     if (!m) continue
                     const image = /^\[\[ binary data (.+) \]\]$/.exec(m[2])
-                    rows.push({key: m[1], title: image ? Language.pick("Image · ", "Изображение · ") + image[1]
-                                                       : m[2] || Language.pick("Whitespace", "Пробелы")})
+                    rows.push({key: m[1], image: image?.[1], content: m[2]})
                 }
                 clips.entries = rows
             }
@@ -71,7 +74,7 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.preferredHeight: 42
         color: clips.colors.ink
-        placeholderText: Language.pick("Search clipboard…", "Поиск по истории…")
+        placeholderText: Language.textFor("clipboardHistory", "search")
         placeholderTextColor: clips.colors.muted
         font.pixelSize: 15
         leftPadding: 14
@@ -87,7 +90,7 @@ ColumnLayout {
         Layout.fillHeight: true
         clip: true
         spacing: 5
-        model: clips.entries.filter(e => e.title.toLowerCase().includes(search.text.toLowerCase()))
+        model: clips.entries.filter(e => clips.entryTitle(e).toLowerCase().includes(search.text.toLowerCase()))
         onModelChanged: { currentIndex = count ? 0 : -1; positionViewAtBeginning() }
         ScrollBar.vertical: ScrollBar { palette: clips.colors.controls }
         delegate: Rectangle {
@@ -100,7 +103,7 @@ ColumnLayout {
                 : hit.containsMouse ? clips.colors.raised : "transparent"
             Text {
                 anchors { left: parent.left; right: remove.left; verticalCenter: parent.verticalCenter; margins: 10 }
-                text: row.modelData.title
+                text: clips.entryTitle(row.modelData)
                 textFormat: Text.PlainText
                 color: clips.colors.ink
                 font.pixelSize: 14
@@ -120,7 +123,7 @@ ColumnLayout {
                 anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
                 colors: clips.colors
                 label: "✕"
-                Accessible.name: Language.pick("Remove entry", "Удалить запись")
+                Accessible.name: Language.textFor("clipboardHistory", "remove")
                 onClicked: clips.removeEntry(row.modelData)
             }
         }
@@ -128,8 +131,8 @@ ColumnLayout {
             anchors.centerIn: parent
             visible: !list.count && !scan.running
             color: clips.colors.muted
-            text: search.text ? Language.pick("No matches", "Ничего не найдено")
-                              : Language.pick("Clipboard history is empty", "История пуста")
+            text: search.text ? Language.textFor("clipboardHistory", "emptySearch")
+                              : Language.textFor("clipboardHistory", "empty")
         }
     }
     RowLayout {
@@ -137,15 +140,15 @@ ColumnLayout {
         Text {
             Layout.fillWidth: true
             color: clips.failed ? clips.colors.warning : clips.colors.muted
-            text: clips.failed ? Language.pick("Action failed", "Ошибка операции")
-                               : Language.pick("Enter to copy · Ctrl+V to paste", "Enter - выбрать · Ctrl+V - вставить")
+            text: clips.failed ? Language.textFor("clipboardHistory", "actionFailed")
+                               : Language.textFor("clipboardHistory", "copyHint")
             wrapMode: Text.Wrap
         }
         Chip {
             visible: clips.entries.length > 0
             colors: clips.colors
             ink: clips.confirmClear ? colors.warning : colors.ink
-            label: clips.confirmClear ? Language.pick("Confirm clear", "Точно очистить?") : Language.pick("Clear all", "Очистить")
+            label: clips.confirmClear ? Language.textFor("clipboardHistory", "confirmClear") : Language.textFor("clipboardHistory", "clearAll")
             onClicked: {
                 if (!clips.confirmClear) { clips.confirmClear = true; return }
                 if (action.running) return

@@ -37,7 +37,7 @@ Scope {
             store.save(source, color, manual)
         } else {
             Quickshell.execDetached(["notify-send", "Quickshell",
-                Language.pick("Could not read the wallpaper", "Не удалось прочитать обои")])
+                Language.textFor("appearance", "readWallpaperFailed")])
         }
     }
 
@@ -86,6 +86,6 @@ Scope {
             }) + "\n")
         }
         onSaveFailed: Quickshell.execDetached(["notify-send", "Quickshell",
-            Language.pick("Could not save appearance settings", "Не удалось сохранить внешний вид")])
+            Language.textFor("appearance", "saveSettingsFailed")])
     }
 }

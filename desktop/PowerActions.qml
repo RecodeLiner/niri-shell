@@ -8,9 +8,9 @@ RowLayout {
     signal execute(var command)
     property var pending: null
     readonly property var choices: [
-        [Language.pick("Sleep", "Сон"), "suspend", "system-suspend"],
-        [Language.pick("Restart", "Перезагрузка"), "reboot", "system-reboot"],
-        [Language.pick("Shut down", "Выключение"), "poweroff", "system-shutdown"]
+        [Language.textFor("powerActions", "sleep"), "suspend", "system-suspend"],
+        [Language.textFor("powerActions", "restart"), "reboot", "system-reboot"],
+        [Language.textFor("powerActions", "shutdown"), "poweroff", "system-shutdown"]
     ]
     spacing: 6
     // A double-click on Shut down must not also confirm it.
@@ -41,14 +41,14 @@ RowLayout {
         visible: !!actions.pending
         colors: actions.colors
         Layout.preferredHeight: 34
-        label: Language.pick("Cancel", "Отмена")
+        label: Language.textFor("powerActions", "cancel")
         onClicked: actions.pending = null
     }
     Chip {
         visible: !!actions.pending
         colors: actions.colors
         Layout.preferredHeight: 34
-        label: Language.pick("Confirm", "Подтвердить")
+        label: Language.textFor("powerActions", "confirm")
         ink: actions.colors.warning
         onClicked: {
             if (!actions.pending || guardClick.running) return

@@ -73,7 +73,7 @@ PopupWindow {
             ActionRow {
                 visible: !!popup.win
                 icon: Quickshell.iconPath("window-restore")
-                label: Language.pick("Switch to window", "Перейти к окну")
+                label: Language.textFor("taskMenu", "switchWindow")
                 onClicked: {
                     popup.visible = false
                     popup.focusWindow(popup.win.id)
@@ -83,7 +83,7 @@ PopupWindow {
             ActionRow {
                 icon: Quickshell.iconPath("document-open")
                 visible: !!popup.app
-                label: popup.win ? Language.pick("New window", "Новое окно") : Language.pick("Open", "Открыть")
+                label: popup.win ? Language.textFor("taskMenu", "newWindow") : Language.textFor("taskMenu", "open")
                 onClicked: {
                     popup.visible = false
                     popup.newWindow(popup.app)
@@ -94,8 +94,8 @@ PopupWindow {
                 id: pinAction
                 icon: Quickshell.iconPath(popup.pinned ? "window-unpin" : "window-pin")
                 visible: !!popup.app && !!popup.pins.ids
-                label: popup.pinned ? Language.pick("Remove shortcut", "Убрать из ярлыков")
-                                    : Language.pick("Add shortcut", "Добавить в ярлыки")
+                label: popup.pinned ? Language.textFor("taskMenu", "removeShortcut")
+                                    : Language.textFor("taskMenu", "addShortcut")
                 onClicked: {
                     popup.visible = false
                     popup.pins.toggle(popup.app.id)
@@ -106,7 +106,7 @@ PopupWindow {
                 icon: Quickshell.iconPath("window-close")
                 visible: !!popup.win
                 ink: colors.warning
-                label: Language.pick("Close window", "Закрыть окно")
+                label: Language.textFor("taskMenu", "closeWindow")
                 onClicked: {
                     popup.visible = false
                     popup.closeWindow(popup.win.id)
@@ -118,13 +118,12 @@ PopupWindow {
                 wrapMode: Text.WordWrap
                 color: popup.colors.warning
                 font.pixelSize: 13
-                text: Language.pick("All windows of this process will close. Unsaved changes will be lost.",
-                                    "Закроются все окна процесса. Несохранённые изменения пропадут.")
+                text: Language.textFor("taskMenu", "endWarning")
             }
             ActionRow {
                 visible: popup.confirming
                 ink: colors.warning
-                label: Language.pick("End process", "Завершить процесс") + " " + (popup.win?.pid ?? "")
+                label: Language.textFor("taskMenu", "endProcess") + " " + (popup.win?.pid ?? "")
                 onClicked: {
                     popup.visible = false
                     popup.forceQuit(popup.win)
@@ -134,8 +133,8 @@ PopupWindow {
                 visible: Number.isInteger(popup.win?.pid) && popup.win.pid > 1
                 icon: Quickshell.iconPath("process-stop")
                 ink: colors.warning
-                label: popup.confirming ? Language.pick("Cancel", "Отмена")
-                                        : Language.pick("Force quit", "Завершить принудительно")
+                label: popup.confirming ? Language.textFor("taskMenu", "cancel")
+                                        : Language.textFor("taskMenu", "forceQuit")
                 onClicked: popup.confirming = !popup.confirming
             }
         }

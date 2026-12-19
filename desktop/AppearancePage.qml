@@ -52,7 +52,7 @@ Item {
     ColorDialog {
         id: accentDialog
         parentWindow: page.host
-        title: Language.pick("Accent color", "Акцентный цвет")
+        title: Language.textFor("appearancePage", "accentColor")
         options: ColorDialog.DontUseNativeDialog
         onAccepted: page.settings.setManual(selectedColor.toString())
     }
@@ -60,9 +60,9 @@ Item {
     FileDialog {
         id: picker
         parentWindow: page.host
-        title: Language.pick("Choose wallpaper", "Выбрать обои")
+        title: Language.textFor("appearancePage", "chooseWallpaper")
         fileMode: FileDialog.OpenFile
-        nameFilters: [Language.pick("Images", "Изображения") + " (*.svg *.png *.jpg *.jpeg *.webp *.bmp *.gif)"]
+        nameFilters: [Language.textFor("appearancePage", "images") + " (*.svg *.png *.jpg *.jpeg *.webp *.bmp *.gif)"]
         onAccepted: page.settings.pendingImage = selectedFile.toString()
     }
 
@@ -103,8 +103,8 @@ Item {
                 anchors.centerIn: parent
                 visible: preview.status === Image.Null || preview.status === Image.Error
                 text: preview.status === Image.Error
-                    ? Language.pick("Image unavailable", "Изображение недоступно")
-                    : Language.pick("Solid background", "Однотонный фон")
+                    ? Language.textFor("appearancePage", "imageUnavailable")
+                    : Language.textFor("appearancePage", "solidBackground")
                 color: page.colors.muted
             }
         }
@@ -114,14 +114,14 @@ Item {
             Chip {
                 colors: page.colors
                 enabled: !page.settings.busy
-                label: Language.pick("Choose wallpaper…", "Выбрать обои…")
+                label: Language.textFor("appearancePage", "browseWallpaper")
                 onClicked: picker.open()
             }
             Chip {
                 colors: page.colors
                 visible: !!page.settings.wallpaper
                 enabled: !page.settings.busy
-                label: Language.pick("Mountains", "Горы")
+                label: Language.textFor("appearancePage", "mountains")
                 onClicked: page.settings.clearWallpaper()
             }
             Item { Layout.fillWidth: true }
@@ -129,7 +129,7 @@ Item {
 
         Text {
             Layout.fillWidth: true
-            text: Language.pick("Accent color", "Акцентный цвет")
+            text: Language.textFor("appearancePage", "accentColor")
             color: page.colors.ink
             font.weight: Font.DemiBold
         }
@@ -143,13 +143,13 @@ Item {
             }
             Chip {
                 colors: page.colors
-                label: Language.pick("From wallpaper", "Из обоев")
+                label: Language.textFor("appearancePage", "fromWallpaper")
                 selected: !page.settings.manual
                 onClicked: page.settings.setManual("")
             }
             Chip {
                 colors: page.colors
-                label: Language.pick("Choose color…", "Выбрать цвет…")
+                label: Language.textFor("appearancePage", "chooseColor")
                 onClicked: {
                     accentDialog.selectedColor = page.settings.accent || page.colors.accent
                     accentDialog.open()
@@ -164,7 +164,7 @@ Item {
                 placeholderText: "#94c8ff"
                 validator: RegularExpressionValidator { regularExpression: /#[0-9a-fA-F]{6}/ }
                 selectByMouse: true
-                Accessible.name: Language.pick("Custom accent in hex", "Свой акцент в HEX")
+                Accessible.name: Language.textFor("appearancePage", "customHex")
                 color: page.colors.ink
                 background: Rectangle { radius: 8; color: page.colors.raised }
                 onAccepted: page.settings.setManual(text)
@@ -172,7 +172,7 @@ Item {
             Chip {
                 colors: page.colors
                 enabled: hex.acceptableInput
-                label: Language.pick("Apply", "Применить")
+                label: Language.textFor("appearancePage", "apply")
                 onClicked: page.settings.setManual(hex.text)
             }
         }
@@ -181,25 +181,25 @@ Item {
             Layout.fillWidth: true
             Text {
                 Layout.fillWidth: true
-                text: Language.pick("Panel and menus", "Панель и меню")
+                text: Language.textFor("appearancePage", "panelAndMenus")
                 color: page.colors.ink
                 font.weight: Font.DemiBold
             }
             Chip {
                 colors: page.colors
-                label: Language.pick("Reset style", "Сбросить стиль")
+                label: Language.textFor("appearancePage", "reset")
                 onClicked: page.settings.resetStyle()
             }
         }
         StyleRow {
-            title: Language.pick("Transparency", "Прозрачность")
+            title: Language.textFor("appearancePage", "transparency")
             unit: " %"
             current: page.settings.transparency
             maximum: page.settings.maxTransparency
             onPreviewValue: next => page.settings.transparency = next
         }
         StyleRow {
-            title: Language.pick("Corner radius", "Скругление углов")
+            title: Language.textFor("appearancePage", "radius")
             unit: " px"
             current: page.settings.panelRadius
             maximum: page.settings.maxRadius

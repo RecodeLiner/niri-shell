@@ -20,7 +20,7 @@ Rectangle {
                 Layout.fillWidth: true
                 color: card.colors.accent
                 font.weight: Font.DemiBold
-                text: card.note?.appName || Language.pick("Notification", "Уведомление")
+                text: card.note?.appName || Language.textFor("notice", "notification")
                 elide: Text.ElideRight
                 textFormat: Text.PlainText
             }
@@ -57,7 +57,7 @@ Rectangle {
                     required property var modelData
                     colors: card.colors
                     ink: colors.accent
-                    label: (modelData.text || Language.pick("Open", "Открыть")).slice(0, 30)
+                    label: (modelData.text || Language.textFor("notice", "open")).slice(0, 30)
                     onClicked: modelData.invoke()
                 }
             }

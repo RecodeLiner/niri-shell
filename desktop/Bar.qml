@@ -19,7 +19,7 @@ PanelWindow {
     required property var ui
     required property var colors
     required property var wm
-    required property var streaming
+    required property var widgets
     required property date time
     required property int count
     readonly property var spaces: wm.spaces.filter(s => s.output === screen.name).sort((a,b) => a.idx - b.idx)
@@ -148,9 +148,9 @@ PanelWindow {
         spacing: 3
         BarChip {
             colors: bar.colors
-            label: Language.pick("☰   Apps", "☰   Приложения")
+            label: Language.textFor("bar", "apps")
             ink: colors.accent
-            hint: Language.pick("Win + Space · Right-click for overview", "Win + Space · ПКМ - обзор окон")
+            hint: Language.textFor("bar", "overviewHint")
             onClicked: bar.ui.toggle("apps", bar.screen.name)
             onRightClicked: bar.wm.action("toggle-overview")
         }
@@ -171,7 +171,7 @@ PanelWindow {
             iconSize: 22
             iconTint: colors.accent
             color: hovered ? colors.raised : Qt.alpha(colors.accent, 0.10)
-            hint: Language.pick("Shortcuts", "Ярлыки")
+            hint: Language.textFor("bar", "shortcuts")
             Accessible.name: hint
             onClicked: bar.ui.toggle("shortcuts", bar.screen.name)
         }
@@ -284,18 +284,21 @@ PanelWindow {
             }
         }
         Divider {}
-        BarChip {
-            colors: bar.colors
-            visible: !!bar.streaming
-            label: "🎮  " + (bar.streaming?.label ?? "")
-            ink: bar.streaming?.online ? colors.good : colors.muted
-            hint: "Sunshine · " + (bar.streaming?.online ? Language.pick("Stop", "Остановить") : Language.pick("Start", "Запустить"))
-            onClicked: bar.streaming.toggle()
+        Repeater {
+            model: bar.widgets
+            delegate: BarChip {
+                required property var modelData
+                colors: bar.colors
+                label: modelData.label
+                ink: modelData.online ? colors.good : colors.muted
+                hint: modelData.hint
+                onClicked: modelData.toggle()
+            }
         }
         BarChip {
             colors: bar.colors
             label: "VPN"
-            hint: Language.pick("VPN profiles · Right-click for network settings", "Профили VPN · ПКМ - настройки сети")
+            hint: Language.textFor("bar", "vpnHint")
             ink: colors.accent
             onClicked: bar.ui.toggle("vpn", bar.screen.name)
             onRightClicked: Quickshell.execDetached(["nm-connection-editor"])
@@ -344,7 +347,7 @@ PanelWindow {
             colors: bar.colors
             label: bar.wm.language === 1 ? "RU" : "US"
             ink: colors.accent
-            hint: bar.wm.caps.active ? Language.pick("Caps Lock is on", "Caps Lock включён") : ""
+            hint: bar.wm.caps.active ? Language.textFor("bar", "capsLock") : ""
             Rectangle {
                 visible: bar.wm.caps.active
                 anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter; bottomMargin: 2 }
@@ -358,19 +361,19 @@ PanelWindow {
         Divider {}
         BarChip {
             colors: bar.colors
-            label: bar.time.toLocaleString(Qt.locale(Language.pick("en_GB", "ru_RU")), "ddd, d MMM   HH:mm:ss") + (bar.ui.doNotDisturb ? "  ·  ☾" : "") + (bar.count ? "  • " + bar.count : "")
-            hint: Language.pick("Calendar · Right-click for notifications", "Календарь · ПКМ — уведомления")
+            label: bar.time.toLocaleString(Language.dateLocale, "ddd, d MMM   HH:mm:ss") + (bar.ui.doNotDisturb ? "  ·  ☾" : "") + (bar.count ? "  • " + bar.count : "")
+            hint: Language.textFor("bar", "calendarHint")
             onClicked: bar.ui.toggle("calendar", bar.screen.name)
             onRightClicked: bar.ui.toggle("inbox", bar.screen.name)
         }
         Rectangle {
             id: controls
             readonly property bool expanded: bar.ui.menu === "session" && bar.ui.target === bar.screen.name
-            readonly property string title: Language.pick("Controls", "Управление")
+            readonly property string title: Language.textFor("bar", "controls")
             readonly property string hint: overBattery
-                ? (bar.ui.keepAwake ? Language.pick("Keep awake: on", "Не засыпать - вкл.") : Language.pick("Keep awake: off", "Не засыпать - выкл."))
-                    + Language.pick(" · Middle-click to toggle", " · СКМ для переключения")
-                : Language.pick("Control Center · Scroll for volume", "Центр управления · Колесо - громкость")
+                ? (bar.ui.keepAwake ? Language.textFor("bar", "keepAwakeOn") : Language.textFor("bar", "keepAwakeOff"))
+                    + Language.textFor("bar", "toggleHint")
+                : Language.textFor("bar", "volumeHint")
             readonly property bool overBattery: batteryIcon.visible && controlHit.mouseX >= status.x + batteryIcon.x
                 && controlHit.mouseX < status.x + split.x
             implicitWidth: status.implicitWidth + 20

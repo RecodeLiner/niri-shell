@@ -9,9 +9,9 @@ Window {
     required property var colors
     property int section: 0
     readonly property string icons: "file://" + Quickshell.env("NIRI_SETTINGS_ICONS") + "/"
-    readonly property var labels: [Language.pick("Appearance", "Внешний вид"),
-                                   Language.pick("Printers", "Принтеры")]
-    title: Language.pick("Settings", "Настройки")
+    readonly property var labels: [Language.textFor("settingsWindow", "appearance"),
+                                   Language.textFor("settingsWindow", "printers")]
+    title: Language.textFor("settingsWindow", "title")
     color: colors.surface
     palette: colors.controls
     minimumWidth: Math.max(740, appearance.implicitWidth + 238)
@@ -79,7 +79,7 @@ Window {
                 Chip {
                     colors: win.colors
                     label: "×"
-                    Accessible.name: Language.pick("Close", "Закрыть")
+                    Accessible.name: Language.textFor("settingsWindow", "close")
                     onClicked: win.close()
                 }
             }

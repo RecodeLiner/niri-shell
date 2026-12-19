@@ -39,19 +39,19 @@ AuthRoot {
                 return
             }
             controller.secret = !echoResponse
-            controller.prompt = message.trim().replace(/:$/, "") || "Password"
+            controller.prompt = message.trim().replace(/:$/, "") || Language.textFor("auth", "password")
             controller.waiting = true
             form.field.forceActiveFocus()
         }
         function onAuthFailure(message) {
-            controller.reset(message || "Authentication failed")
+            controller.reset(message || Language.textFor("auth", "authFailed"))
             retry.restart()
         }
         function onError(error) {
-            controller.reset(error || "Sign-in failed. Press Enter to retry.")
+            controller.reset(error || Language.textFor("auth", "signInFailed"))
         }
         function onReadyToLaunch() {
-            controller.reset("Starting Niri…")
+            controller.reset(Language.textFor("auth", "starting"))
             Greetd.launch([controller.session], ["XDG_SESSION_TYPE=wayland",
                 "XDG_CURRENT_DESKTOP=niri", "XDG_SESSION_DESKTOP=niri"])
         }

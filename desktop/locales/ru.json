@@ -1,0 +1,222 @@
+{
+  "appearance": {
+    "readWallpaperFailed": "Не удалось прочитать обои",
+    "saveSettingsFailed": "Не удалось сохранить внешний вид"
+  },
+  "appearancePage": {
+    "accentColor": "Акцентный цвет",
+    "apply": "Применить",
+    "browseWallpaper": "Выбрать обои…",
+    "chooseColor": "Выбрать цвет…",
+    "chooseWallpaper": "Выбрать обои",
+    "customHex": "Свой акцент в HEX",
+    "fromWallpaper": "Из обоев",
+    "imageUnavailable": "Изображение недоступно",
+    "images": "Изображения",
+    "mountains": "Горы",
+    "panelAndMenus": "Панель и меню",
+    "radius": "Скругление углов",
+    "reset": "Сбросить стиль",
+    "solidBackground": "Однотонный фон",
+    "transparency": "Прозрачность"
+  },
+  "auth": {
+    "authFailed": "Не удалось войти",
+    "caps": "Caps Lock",
+    "console": "Консоль",
+    "password": "Пароль",
+    "powerFailed": "Действие недоступно",
+    "preview": "Предпросмотр · вход недоступен",
+    "retry": "Не удалось разблокировать · повторная попытка…",
+    "signIn": "Войти",
+    "signInFailed": "Не удалось войти. Нажми Enter, чтобы повторить.",
+    "starting": "Запускается Niri…",
+    "touch": "Коснись ключа безопасности"
+  },
+  "bar": {
+    "apps": "☰   Приложения",
+    "calendarHint": "Календарь · ПКМ — уведомления",
+    "capsLock": "Caps Lock включён",
+    "controls": "Управление",
+    "keepAwakeOff": "Не засыпать - выкл.",
+    "keepAwakeOn": "Не засыпать - вкл.",
+    "overviewHint": "Win + Space · ПКМ - обзор окон",
+    "shortcuts": "Ярлыки",
+    "toggleHint": " · СКМ для переключения",
+    "volumeHint": "Центр управления · Колесо - громкость",
+    "vpnHint": "Профили VPN · ПКМ - настройки сети"
+  },
+  "catalog": {
+    "all": "Все приложения",
+    "chat": "Общение",
+    "dev": "Разработка",
+    "games": "Игры",
+    "graphics": "Графика",
+    "media": "Мультимедиа",
+    "office": "Офис",
+    "other": "Прочее",
+    "study": "Образование",
+    "system": "Система",
+    "tools": "Утилиты",
+    "web": "Интернет"
+  },
+  "clipboardHistory": {
+    "actionFailed": "Ошибка операции",
+    "clearAll": "Очистить",
+    "confirmClear": "Точно очистить?",
+    "copyHint": "Enter - выбрать · Ctrl+V - вставить",
+    "empty": "История пуста",
+    "emptySearch": "Ничего не найдено",
+    "image": "Изображение · %1",
+    "remove": "Удалить запись",
+    "search": "Поиск по истории…",
+    "whitespace": "Пробелы"
+  },
+  "confirmPower": {
+    "restart": "Перезагрузить?",
+    "shutdown": "Выключить?",
+    "sleep": "Перейти в спящий режим?"
+  },
+  "controlCenter": {
+    "awakeOff": "Не засыпать · Выкл.",
+    "awakeOn": "Не засыпать · Вкл.",
+    "battery": "Батарея",
+    "brightness": "Яркость",
+    "brightnessFailed": "Не удалось изменить яркость экрана",
+    "connections": "Подключения",
+    "displayBrightness": "Яркость экрана",
+    "dndOff": "Не беспокоить · Выкл.",
+    "dndOn": "Не беспокоить · Вкл.",
+    "editConnections": "Настройки сети…",
+    "lock": "Блокировка",
+    "logout": "Выйти…",
+    "micMuted": "Микрофон выкл.",
+    "microphone": "Микрофон",
+    "mixer": "Микшер…",
+    "pluggedIn": "От сети",
+    "powerProfile": "Режим питания",
+    "session": "Сеанс",
+    "settings": "Настройки",
+    "sound": "Звук",
+    "volume": "Громкость",
+    "vpnProfiles": "Профили VPN"
+  },
+  "favorites": {
+    "saveFailed": "Не удалось сохранить список приложений"
+  },
+  "mediaRow": {
+    "next": "Следующий трек",
+    "pause": "Пауза",
+    "play": "Воспроизвести",
+    "previous": "Предыдущий трек"
+  },
+  "menuLayer": {
+    "addFavorite": "Добавить в избранное",
+    "addShortcut": "Добавить в ярлыки",
+    "applications": "Приложения",
+    "calendar": "Календарь",
+    "clearAll": "Очистить",
+    "clipboard": "Буфер обмена",
+    "controlCenter": "Центр управления",
+    "dnd": "Не беспокоить",
+    "emptySearch": "Ничего не найдено",
+    "favorites": "Избранное",
+    "noNotifications": "Новых уведомлений нет",
+    "notifications": "Уведомления",
+    "removeFavorite": "Убрать из избранного",
+    "removeShortcut": "Убрать из ярлыков",
+    "searchIn": "Поиск в разделе «%1»",
+    "shortcutHint": "Нажми ПКМ по приложению и выбери «Добавить в ярлыки».",
+    "shortcuts": "Ярлыки"
+  },
+  "monthView": {
+    "next": "Следующий месяц",
+    "previous": "Предыдущий месяц",
+    "today": "Сегодня"
+  },
+  "notice": {
+    "notification": "Уведомление",
+    "open": "Открыть"
+  },
+  "powerActions": {
+    "cancel": "Отмена",
+    "confirm": "Подтвердить",
+    "restart": "Перезагрузка",
+    "shutdown": "Выключение",
+    "sleep": "Сон"
+  },
+  "printersPage": {
+    "available": "CUPS доступен",
+    "changeDefaultFailed": "Не удалось изменить принтер по умолчанию",
+    "checking": "Проверка…",
+    "default": "По умолчанию",
+    "empty": "Принтеры не настроены. Нажми «Добавить или настроить…».",
+    "idle": "Ожидает",
+    "jobs": "Заданий: %1",
+    "manage": "Добавить или настроить…",
+    "offline": "Не удалось подключиться к службе печати.",
+    "paused": "Приостановлен",
+    "printing": "Печатает",
+    "refresh": "Обновить",
+    "scan": "Сканировать в NAPS2…",
+    "setDefault": "Сделать основным",
+    "title": "Принтеры",
+    "unavailable": "CUPS недоступен"
+  },
+  "settingsWindow": {
+    "appearance": "Внешний вид",
+    "close": "Закрыть",
+    "printers": "Принтеры",
+    "title": "Настройки"
+  },
+  "shared": {
+    "failed": "Не удалось переключить службу.",
+    "off": "Выкл",
+    "on": "Вкл",
+    "start": "Запустить",
+    "stop": "Остановить"
+  },
+  "shell": {
+    "balanced": "Баланс",
+    "performance": "Максимум",
+    "powerProfile": "Профиль питания",
+    "powerSaver": "Экономия"
+  },
+  "taskMenu": {
+    "addShortcut": "Добавить в ярлыки",
+    "cancel": "Отмена",
+    "closeWindow": "Закрыть окно",
+    "endProcess": "Завершить процесс",
+    "endWarning": "Закроются все окна процесса. Несохранённые изменения пропадут.",
+    "forceQuit": "Завершить принудительно",
+    "newWindow": "Новое окно",
+    "open": "Открыть",
+    "removeShortcut": "Убрать из ярлыков",
+    "switchWindow": "Перейти к окну"
+  },
+  "themePicker": {
+    "applied": "Применено",
+    "apply": "Применить",
+    "auto": "Авто",
+    "dark": "Тёмная",
+    "darkTime": "Тёмная ЧЧ:ММ",
+    "latitude": "Широта ±90°",
+    "light": "Светлая",
+    "lightTime": "Светлая ЧЧ:ММ",
+    "location": "Координаты",
+    "longitude": "Долгота ±180°",
+    "schedule": "Время",
+    "theme": "Тема"
+  },
+  "vpnList": {
+    "actionFailed": "NetworkManager не выполнил запрос. Проверь подключение в редакторе подключений.",
+    "connect": "Подключить",
+    "disconnect": "Отключить",
+    "edit": "Настроить подключения…",
+    "empty": "Нет сохранённых профилей VPN.",
+    "loadFailed": "Не удалось получить список VPN из NetworkManager.",
+    "loading": "Загрузка…",
+    "password": "С паролем…",
+    "wait": "Подожди…"
+  }
+}

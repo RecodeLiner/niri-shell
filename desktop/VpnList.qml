@@ -26,7 +26,7 @@ ColumnLayout {
     onOpenedChanged: {
         if (!opened) return
         profiles = []
-        message = Language.pick("Loading…", "Загрузка…")
+        message = Language.textFor("vpnList", "loading")
         scan.running = true
     }
     Process {
@@ -36,25 +36,23 @@ ColumnLayout {
         stdout: StdioCollector {
             onStreamFinished: {
                 vpn.profiles = vpn.parse(text)
-                vpn.message = vpn.profiles.length ? "" : Language.pick("No saved VPN profiles.", "Нет сохранённых профилей VPN.")
+                vpn.message = vpn.profiles.length ? "" : Language.textFor("vpnList", "empty")
             }
         }
-        onExited: code => { if (code !== 0) vpn.message = Language.pick("Could not load VPN profiles from NetworkManager.", "Не удалось получить список VPN из NetworkManager.") }
+        onExited: code => { if (code !== 0) vpn.message = Language.textFor("vpnList", "loadFailed") }
     }
     Process {
         id: action
         onExited: code => {
             if (code !== 0)
-                Quickshell.execDetached(["notify-send", "VPN", Language.pick(
-                    "NetworkManager could not complete the request. Check the connection in the connection editor.",
-                    "NetworkManager не выполнил запрос. Проверь подключение в редакторе подключений.")])
+                Quickshell.execDetached(["notify-send", "VPN", Language.textFor("vpnList", "actionFailed")])
             if (vpn.opened) scan.running = true
         }
     }
     Text {
         Layout.fillWidth: true
         visible: text.length > 0
-        text: action.running ? Language.pick("Please wait…", "Подожди…") : vpn.message
+        text: action.running ? Language.textFor("vpnList", "wait") : vpn.message
         color: vpn.colors.muted
         wrapMode: Text.Wrap
         font.pixelSize: 14
@@ -88,14 +86,14 @@ ColumnLayout {
                     colors: vpn.colors
                     visible: !row.modelData.active
                     enabled: !action.running
-                    label: Language.pick("With password…", "С паролем…")
+                    label: Language.textFor("vpnList", "password")
                     // Let nmcli read secrets directly from a terminal, outside Quickshell.
                     onClicked: vpn.selected(["foot", "--hold", "--title=VPN",
                         "nmcli", "--ask", "connection", "up", "uuid", row.modelData.uuid])
                 }
                 Chip {
                     colors: vpn.colors
-                    label: row.modelData.active ? Language.pick("Disconnect", "Отключить") : Language.pick("Connect", "Подключить")
+                    label: row.modelData.active ? Language.textFor("vpnList", "disconnect") : Language.textFor("vpnList", "connect")
                     ink: row.modelData.active ? colors.good : colors.accent
                     enabled: !action.running
                     onClicked: {
@@ -109,7 +107,7 @@ ColumnLayout {
     }
     Chip {
         colors: vpn.colors
-        label: Language.pick("Edit connections…", "Настроить подключения…")
+        label: Language.textFor("vpnList", "edit")
         onClicked: vpn.selected(["nm-connection-editor"])
     }
 }
