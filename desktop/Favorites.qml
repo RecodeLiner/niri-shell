@@ -28,7 +28,10 @@ FileView {
                 const replacements = new Map([
                     ["org.kde.dolphin", "thunar"],
                     ["org.gnome.Nautilus", "thunar"],
-                    ["org.kde.konsole", "foot"],
+                    ["org.kde.konsole", "Alacritty"],
+                    ["foot", "Alacritty"],
+                    ["brave-origin", "helium"],
+                    ["com.brave.Origin", "helium"],
                     ["systemsettings", "nm-connection-editor"]
                 ])
                 return Array.from(new Set(saved.map(id => replacements.get(id) ?? id)))

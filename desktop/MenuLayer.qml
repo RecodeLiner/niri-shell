@@ -70,17 +70,18 @@ PanelWindow {
         if (!app) return
         closeMenu()
         ui.launch(app)
+        query.clear()
     }
     function run(command) {
         closeMenu()
         Quickshell.execDetached(command)
     }
-    onOpenedChanged: {
-        if (!opened) { appMenu.close(); return }
-        if (apps || shortcuts) favorites.positionViewAtBeginning()
-        if (apps) {
+    onPageChanged: {
+        if (!page) { appMenu.close(); return }
+        if (page === "apps" || page === "shortcuts") favorites.positionViewAtBeginning()
+        if (page === "apps") {
             catalog.selected = "all"
-            query.text = ""
+            query.clear()
             sections.positionViewAtBeginning()
             results.currentIndex = 0
             results.positionViewAtBeginning()

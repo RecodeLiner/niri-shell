@@ -88,7 +88,7 @@ ColumnLayout {
                     enabled: !action.running
                     label: Language.textFor("vpnList", "password")
                     // Let nmcli read secrets directly from a terminal, outside Quickshell.
-                    onClicked: Quickshell.execDetached(["foot", "--hold", "--title=VPN",
+                    onClicked: Quickshell.execDetached(["alacritty", "--hold", "--title=VPN", "-e",
                         "nmcli", "--ask", "connection", "up", "uuid", row.modelData.uuid])
                 }
                 Chip {

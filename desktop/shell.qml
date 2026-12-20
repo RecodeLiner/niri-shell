@@ -69,7 +69,7 @@ ShellRoot {
                       "--slice=app.slice", "--expand-environment=no"]
         if (app.workingDirectory) args.push("--working-directory=" + app.workingDirectory)
         args.push("--")
-        if (app.runInTerminal) args.push("foot")
+        if (app.runInTerminal) args.push("alacritty", "-e")
         Quickshell.execDetached(args.concat(command))
     }
     function newWindow(app) {
