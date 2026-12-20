@@ -10,7 +10,7 @@ import Quickshell.Services.UPower
 
 ShellRoot {
     id: shell
-    readonly property Appearance appearance: Appearance {}
+    readonly property Appearance appearance: Appearance { dark: paletteState.dark }
     LazyLoader {
         id: settingsWindow
         SettingsWindow {
@@ -210,14 +210,25 @@ ShellRoot {
                 color: "transparent"
                 Image {
                     anchors.fill: parent
-                    source: shell.appearance.wallpaper || Qt.resolvedUrl("mountains.svg")
-                    sourceSize: /\.svg$/i.test(source.toString())
+                    readonly property string mode: shell.appearance.activeMode
+                    readonly property string custom: shell.appearance.wallpapers[mode].source
+                    source: custom || shell.appearance.defaultImage(mode)
+                    retainWhileLoading: true
+                    readonly property int mountainWidth: Math.ceil(Math.max(width, height * 16 / 9) * Screen.devicePixelRatio)
+                    sourceSize: !custom ? Qt.size(mountainWidth, -1) : /\.svg$/i.test(source.toString())
                         ? Qt.size(Math.ceil(width * Screen.devicePixelRatio),
                                   Math.ceil(height * Screen.devicePixelRatio))
                         : Qt.size(-1, -1)
-                    fillMode: shell.appearance.wallpaper ? Image.PreserveAspectCrop : Image.Stretch
+                    fillMode: Image.PreserveAspectCrop
                     asynchronous: true
                     autoTransform: true
+                    Image {
+                        anchors.fill: parent
+                        source: parent.status === Image.Error && parent.custom
+                            ? shell.appearance.defaultImage(parent.mode) : ""
+                        sourceSize.width: parent.mountainWidth
+                        fillMode: Image.PreserveAspectCrop
+                    }
                 }
             }
             Bar {

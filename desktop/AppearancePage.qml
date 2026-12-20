@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Dialogs
@@ -63,7 +64,17 @@ Item {
         title: Language.textFor("appearancePage", "chooseWallpaper")
         fileMode: FileDialog.OpenFile
         nameFilters: [Language.textFor("appearancePage", "images") + " (*.svg *.png *.jpg *.jpeg *.webp *.bmp *.gif)"]
-        onAccepted: page.settings.pendingImage = selectedFile.toString()
+        property string targetMode: ""
+        function choose(mode) {
+            targetMode = mode
+            open()
+        }
+        onAccepted: page.settings.chooseWallpaper(targetMode, selectedFile.toString())
+    }
+
+    WallpaperSampler {
+        source: page.settings.pendingImage
+        onSampled: (source, color) => page.settings.finishSample(source, color)
     }
 
     ColumnLayout {
@@ -77,54 +88,80 @@ Item {
             settings: page.settings
         }
 
-        Rectangle {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            Layout.minimumHeight: 76
-            radius: 12
-            color: page.colors.raised
-            clip: true
-
-            WallpaperSampler {
-                source: page.settings.pendingImage
-                onSampled: (source, color) => page.settings.finishSample(source, color)
-            }
-
-            Image {
-                id: preview
-                anchors.fill: parent
-                source: page.settings.wallpaper || Qt.resolvedUrl("mountains.svg")
-                fillMode: page.settings.wallpaper ? Image.PreserveAspectCrop : Image.Stretch
-                sourceSize.width: 640
-                asynchronous: true
-                autoTransform: true
-            }
-            Text {
-                anchors.centerIn: parent
-                visible: preview.status === Image.Null || preview.status === Image.Error
-                text: preview.status === Image.Error
-                    ? Language.textFor("appearancePage", "imageUnavailable")
-                    : Language.textFor("appearancePage", "solidBackground")
-                color: page.colors.muted
-            }
-        }
-
         RowLayout {
             Layout.fillWidth: true
-            Chip {
-                colors: page.colors
-                enabled: !page.settings.busy
-                label: Language.textFor("appearancePage", "browseWallpaper")
-                onClicked: picker.open()
+            Layout.fillHeight: true
+            uniformCellSizes: true
+            spacing: 14
+            Repeater {
+                model: ["light", "dark"]
+                delegate: ColumnLayout {
+                    id: card
+                    required property string modelData
+                    readonly property string custom: page.settings.wallpapers[modelData].source
+                    readonly property bool active: page.settings.activeMode === modelData
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    spacing: 5
+                    Text {
+                        text: Language.textFor("themePicker", card.modelData)
+                        color: card.active ? page.colors.accent : page.colors.ink
+                        font.weight: Font.DemiBold
+                    }
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        Layout.minimumHeight: 82
+                        color: page.colors.raised
+                        clip: true
+                        Image {
+                            id: preview
+                            anchors.fill: parent
+                            source: card.custom || page.settings.defaultImage(card.modelData)
+                            fillMode: Image.PreserveAspectCrop
+                            sourceSize.width: 640
+                            asynchronous: true
+                            retainWhileLoading: true
+                            autoTransform: true
+                        }
+                        Text {
+                            anchors.centerIn: parent
+                            visible: preview.status === Image.Error
+                            text: Language.textFor("appearancePage", "imageUnavailable")
+                            color: page.colors.muted
+                        }
+                        Rectangle {
+                            anchors.fill: parent
+                            color: "transparent"
+                            border.width: card.active ? 2 : 0
+                            border.color: page.colors.accent
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            enabled: !page.settings.busy
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: picker.choose(card.modelData)
+                        }
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Chip {
+                            colors: page.colors
+                            enabled: !page.settings.busy
+                            label: Language.textFor("appearancePage", "browseWallpaper")
+                            onClicked: picker.choose(card.modelData)
+                        }
+                        Item { Layout.fillWidth: true }
+                        Chip {
+                            colors: page.colors
+                            visible: !!card.custom
+                            enabled: !page.settings.busy
+                            label: Language.textFor("appearancePage", "mountains")
+                            onClicked: page.settings.setWallpaper(card.modelData)
+                        }
+                    }
+                }
             }
-            Chip {
-                colors: page.colors
-                visible: !!page.settings.wallpaper
-                enabled: !page.settings.busy
-                label: Language.textFor("appearancePage", "mountains")
-                onClicked: page.settings.clearWallpaper()
-            }
-            Item { Layout.fillWidth: true }
         }
 
         Text {

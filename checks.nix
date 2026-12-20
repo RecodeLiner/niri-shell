@@ -4,6 +4,7 @@ let
 in
 pkgs.runCommand "niri-shell-check" { } ''
   test -s ${shell.desktop}/mountains.svg
+  test -s ${shell.desktop}/mountains-light.svg
   test -s ${shell.desktop}/shell.qml
   test -s ${shell.auth}/shell.qml
   test -s ${shell.auth}/lock.qml
