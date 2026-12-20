@@ -149,7 +149,9 @@ Item {
                 anchors.fill: input
                 horizontalAlignment: Text.AlignLeft
                 verticalAlignment: Text.AlignVCenter
-                text: panel.lockMode && !root.waiting ? Language.textFor("auth", "touch") : root.prompt
+                text: panel.lockMode && !root.waiting
+                      ? (root.authActive ? Language.textFor("auth", "touch") : "")
+                      : root.prompt
                 elide: Text.ElideRight
                 visible: !input.text
                 color: colors.muted

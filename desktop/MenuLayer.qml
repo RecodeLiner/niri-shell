@@ -133,7 +133,7 @@ PanelWindow {
                 Chip { colors: drawerRoot.colors; label: "✕"; onClicked: drawerRoot.closeMenu() }
             }
             ColumnLayout {
-                visible: (drawerRoot.shortcuts || drawerRoot.apps) && !query.text && favorites.count > 0
+                visible: (drawerRoot.shortcuts || (drawerRoot.apps && !query.text)) && favorites.count > 0
                 Layout.fillWidth: true
                 spacing: 5
                 Text {

@@ -27,7 +27,7 @@
     "password": "Password",
     "powerFailed": "Power action unavailable",
     "preview": "Preview · sign-in unavailable",
-    "retry": "Unlock failed · retrying…",
+    "retry": "Press Enter or click → to try again",
     "signIn": "Sign in",
     "signInFailed": "Sign-in failed. Press Enter to retry.",
     "starting": "Starting Niri…",

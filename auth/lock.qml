@@ -9,6 +9,7 @@ AuthRoot {
     id: controller
     readonly property string username: Quickshell.env("USER")
     readonly property bool live: lock.secure
+    readonly property bool authActive: pam.active
     // A key can enumerate after resume, while PAM is already asking for a password.
     Process {
         running: true
@@ -20,37 +21,33 @@ AuthRoot {
         }
     }
     // A single USB device generates multiple events. Wait until its HID node settles.
-    Timer { id: usbChange; interval: 450; onTriggered: controller.restartAuth() }
+    Timer {
+        id: usbChange
+        interval: 450
+        // Discard a stale password prompt without starting another token request.
+        onTriggered: if (controller.waiting) controller.cancelAttempt()
+    }
     function begin() {
-        if (!lock.secure) return
-        if (pam.active) {
-            retry.restart()
-            return
-        }
-        retry.stop()
+        if (!lock.secure || pam.active) return
         status = ""
         waiting = false
         clearFields()
         if (!pam.start()) failed()
     }
-    function restartAuth() {
-        if (!lock.secure) return
-        waiting = false
-        clearFields()
+    function cancelAttempt() {
         if (pam.active) pam.abort()
-        retry.restart()
+        failed()
     }
     function failed() {
         if (!lock.secure) return
         waiting = false
         clearFields()
         status = Language.textFor("auth", "retry")
-        retry.restart()
     }
     function submit(value) {
         if (!lock.secure) return
         if (!waiting) {
-            restartAuth()
+            begin()
             return
         }
         if (!pam.responseRequired) return
@@ -62,9 +59,8 @@ AuthRoot {
     Timer {
         interval: 25000
         running: lock.secure && pam.active && !controller.waiting
-        onTriggered: controller.restartAuth()
+        onTriggered: controller.cancelAttempt()
     }
-    Timer { id: retry; interval: 1200; onTriggered: controller.begin() }
     Process { id: ready; command: [Quickshell.env("LOCK_NOTIFY"), "--ready"] }
     PamContext {
         id: pam
@@ -76,7 +72,6 @@ AuthRoot {
         }
         onCompleted: result => {
             if (result === PamResult.Success && lock.secure) {
-                retry.stop()
                 usbChange.stop()
                 lock.locked = false
                 Qt.callLater(Qt.quit)
