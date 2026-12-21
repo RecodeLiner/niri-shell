@@ -9,6 +9,10 @@ Scope {
     property var windows: []
     property int language: 0
     readonly property CapsIndicator caps: CapsIndicator {}
+    IpcHandler {
+        target: "keyboard"
+        function refreshCaps(): void { desktop.caps.refresh() }
+    }
     readonly property string output: spaces.find(s => s.is_focused)?.output ?? ""
     function handle(e) {
         if (e.ScreenshotCaptured?.path) annotation.captured(e.ScreenshotCaptured.path)
@@ -28,6 +32,7 @@ Scope {
         }
         if (e.WindowClosed) windows = windows.filter(w => w.id !== e.WindowClosed.id)
         if (e.WindowFocusChanged) windows = windows.map(w => Object.assign({}, w, {is_focused: w.id === e.WindowFocusChanged.id}))
+        if (e.KeyboardLayoutsChanged || e.KeyboardLayoutSwitched) caps.refresh()
         if (e.KeyboardLayoutsChanged) language = e.KeyboardLayoutsChanged.keyboard_layouts.current_idx
         if (e.KeyboardLayoutSwitched) language = e.KeyboardLayoutSwitched.idx
     }

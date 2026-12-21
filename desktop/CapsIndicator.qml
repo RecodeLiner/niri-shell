@@ -11,7 +11,6 @@ Scope {
         return false
     }
 
-    // Caps can change without a layout event (Shift+Caps or another keyboard).
     FolderListModel {
         id: leds
         folder: "file:///sys/class/leds"
@@ -27,15 +26,16 @@ Scope {
             readonly property bool lit: !!path && text().trim() === "1"
         }
     }
-    Timer {
-        interval: 400
-        running: true
-        repeat: true
-        onTriggered: {
-            for (let i = 0; i < readers.count; ++i) {
-                const led = readers.objectAt(i)
-                if (led?.path) led.reload()
-            }
+    // LED updates can arrive just after the Wayland key event.
+    function refresh() {
+        readLeds()
+        settle.restart()
+    }
+    Timer { id: settle; interval: 60; onTriggered: indicator.readLeds() }
+    function readLeds() {
+        for (let i = 0; i < readers.count; ++i) {
+            const led = readers.objectAt(i)
+            if (led?.path) led.reload()
         }
     }
 }

@@ -18,19 +18,17 @@ Scope {
         if (!flush.running) flush.start()
     }
     // Coalesce drag events; never race two writes, or lose the final position.
-    Timer {
-        id: flush
-        interval: 60
-        onTriggered: {
-            if (writer.running || query.running) { restart(); return }
-            writer.command = backlight.base.concat(["set", backlight.pending + "%"])
-            backlight.pending = -1
-            writer.running = true
-        }
+    function writePending() {
+        if (pending < 0 || flush.running || writer.running || query.running) return
+        writer.command = base.concat(["set", pending + "%"])
+        pending = -1
+        writer.running = true
     }
+    Timer { id: flush; interval: 60; onTriggered: backlight.writePending() }
     Process {
         id: query
         command: backlight.base.concat(["info"])
+        onExited: Qt.callLater(backlight.writePending)
         stdout: StdioCollector {
             onStreamFinished: {
                 const value = parseInt(text.split(",")[3], 10)
@@ -42,7 +40,9 @@ Scope {
     Process {
         id: writer
         onExited: code => {
-            if (code !== 0 && backlight.pending < 0) {
+            if (backlight.pending >= 0) {
+                Qt.callLater(backlight.writePending)
+            } else if (code !== 0) {
                 backlight.failed()
                 Qt.callLater(backlight.refresh)
             }

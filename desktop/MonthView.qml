@@ -4,26 +4,13 @@ import QtQuick.Layouts
 ColumnLayout {
     id: view
     required property var colors
-    property date today: new Date()
+    readonly property date today: colors.daylight.now
     property int offset: 0
     readonly property date first: new Date(today.getFullYear(), today.getMonth() + offset, 1, 12)
     readonly property int leading: (first.getDay() + 6) % 7
     readonly property var locale: Language.dateLocale
     spacing: 4
-    onVisibleChanged: if (visible) {
-        const now = new Date()
-        if (now.toDateString() !== today.toDateString()) today = now
-        offset = 0
-    }
-    Timer {
-        running: view.visible
-        repeat: true
-        interval: 10000
-        onTriggered: {
-            const now = new Date()
-            if (now.toDateString() !== view.today.toDateString()) view.today = now
-        }
-    }
+    onVisibleChanged: if (visible) offset = 0
     RowLayout {
         Layout.fillWidth: true
         Text {

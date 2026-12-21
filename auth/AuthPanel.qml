@@ -132,7 +132,16 @@ Item {
                 passwordMaskDelay: 0
                 inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhSensitiveData
                 onAccepted: root.submit(input.text)
+                onActiveFocusChanged: if (activeFocus) panel.root.refreshCaps()
+                function refreshCapsForKey(event, released) {
+                    if (event.isAutoRepeat) return
+                    if (event.key === Qt.Key_CapsLock || event.key === Qt.Key_Mode_switch
+                            || (released && event.key === Qt.Key_Shift))
+                        panel.root.refreshCaps()
+                }
+                Keys.onReleased: event => input.refreshCapsForKey(event, true)
                 Keys.onPressed: event => {
+                    input.refreshCapsForKey(event, false)
                     if (event.key === Qt.Key_Escape) {
                         clear()
                         panel.confirm = ""
@@ -141,8 +150,6 @@ Item {
                         event.accepted = true
                         if (!event.isAutoRepeat) root.submit(input.text)
                     }
-                    if (event.key === Qt.Key_CapsLock || event.key === Qt.Key_Mode_switch)
-                        panel.root.refreshKeyboard()
                 }
             }
             LabelText {

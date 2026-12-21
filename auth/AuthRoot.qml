@@ -9,7 +9,9 @@ ShellRoot {
     property string status: ""
     property bool secret: true
     property bool waiting: false
-    property bool caps: false
+    readonly property bool caps: indicator.active
+    CapsIndicator { id: indicator }
+    function refreshCaps() { indicator.refresh() }
     signal clearFields()
     FileView { id: colorFile; path: "/var/lib/niri-greeter/accent"; printErrors: false }
     readonly property color accent: /^#[0-9a-f]{6}$/i.test(colorFile.text().trim())
@@ -24,22 +26,9 @@ ShellRoot {
                 const idx = e.KeyboardLayoutSwitched?.idx ?? e.KeyboardLayoutsChanged?.keyboard_layouts.current_idx
                 if (idx !== undefined) {
                     auth.layout = idx === 1 ? "RU" : "EN"
-                    auth.refreshKeyboard()
+                    auth.refreshCaps()
                 }
             }
         }
-    }
-
-    function refreshKeyboard() { refresh.restart() }
-    Timer {
-        id: refresh
-        interval: 90
-        onTriggered: if (Quickshell.env("LOGIN_KEYBOARD")) keyboard.running = true
-    }
-    Process {
-        id: keyboard
-        command: [Quickshell.env("LOGIN_KEYBOARD") || ""]
-        running: !!Quickshell.env("LOGIN_KEYBOARD")
-        stdout: StdioCollector { onStreamFinished: auth.caps = text.includes("caps") }
     }
 }

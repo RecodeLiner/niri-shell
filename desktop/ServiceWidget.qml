@@ -6,7 +6,16 @@ Scope {
     id: state
     required property var modelData
     readonly property string unit: modelData.service
-    function refresh() { debounce.restart() }
+    property bool refreshPending: false
+    function refresh() {
+        refreshPending = true
+        debounce.restart()
+    }
+    function queryPending() {
+        if (!refreshPending || debounce.running || query.running) return
+        refreshPending = false
+        query.running = true
+    }
 
     // Only unit lifecycle messages trigger a refresh. Never parse translated log text.
     Process {
@@ -15,18 +24,12 @@ Scope {
                   "--output=json", "--output-fields=MESSAGE_ID", "USER_UNIT=" + state.unit]
         stdout: SplitParser { onRead: state.refresh() }
     }
-    Timer {
-        id: debounce
-        interval: 80
-        onTriggered: {
-            if (query.running) restart()
-            else query.running = true
-        }
-    }
+    Timer { id: debounce; interval: 80; onTriggered: state.queryPending() }
     Process {
         id: query
         running: true
         command: ["systemctl", "--user", "show", "--property=ActiveState", "--value", state.unit]
+        onExited: Qt.callLater(state.queryPending)
         stdout: StdioCollector { onStreamFinished: state.activeState = text.trim() }
     }
     property string activeState: ""
