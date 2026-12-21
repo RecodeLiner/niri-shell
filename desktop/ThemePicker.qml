@@ -58,6 +58,10 @@ ColumnLayout {
     component Field: TextField {
         Layout.fillWidth: true
         palette: picker.colors.controls
+        color: picker.colors.ink
+        placeholderTextColor: picker.colors.muted
+        selectionColor: picker.colors.accent
+        selectedTextColor: picker.colors.surface
         selectByMouse: true
         maximumLength: picker.byTime ? 5 : 14
         Accessible.name: placeholderText

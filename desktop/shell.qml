@@ -39,22 +39,10 @@ ShellRoot {
         panelRadius: shell.appearance.panelRadius
     }
     NiriAccent { accent: paletteState.accent }
-    DesktopTheme { dark: paletteState.dark }
-    Process {
-        id: loginAccent
-        readonly property string helper: Quickshell.env("NIRI_LOGIN_ACCENT") || ""
-        readonly property string value: shell.appearance.accent || paletteState.accent.toString()
-        readonly property string choice: value + ":" + paletteState.publicMode
-        property string published: ""
-        onExited: if (choice !== published) Qt.callLater(sync)
-        function sync() {
-            if (helper && !running && published !== choice) {
-                published = choice
-                exec([helper, value, paletteState.publicMode])
-            }
-        }
-        onChoiceChanged: Qt.callLater(sync)
-        Component.onCompleted: Qt.callLater(sync)
+    DesktopTheme {
+        dark: paletteState.dark
+        mode: paletteState.publicMode
+        accent: shell.appearance.accent || paletteState.accent.toString()
     }
     readonly property Favorites favorites: Favorites {}
     readonly property Favorites pins: Favorites {

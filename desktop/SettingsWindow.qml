@@ -10,6 +10,8 @@ Window {
     property string section: "appearance"
     readonly property string icons: "file://" + Quickshell.env("NIRI_SETTINGS_ICONS") + "/"
     readonly property var sections: ["appearance", "network", "printers"]
+    // Use the existing themed header instead of a second Qt Wayland title bar.
+    flags: Qt.Window | Qt.FramelessWindowHint
     title: Language.textFor("settingsWindow", "title")
     color: colors.surface
     palette: colors.controls
@@ -21,6 +23,18 @@ Window {
         sequence: "Escape"
         enabled: win.active && !appearance.dialogOpen
         onActivated: win.close()
+    }
+
+    Item {
+        anchors { top: parent.top; left: parent.left; right: parent.right }
+        height: 64
+        DragHandler {
+            target: null
+            onActiveChanged: if (active) win.startSystemMove()
+        }
+        TapHandler {
+            onDoubleTapped: win.visibility === Window.Maximized ? win.showNormal() : win.showMaximized()
+        }
     }
 
     RowLayout {
@@ -106,6 +120,27 @@ Window {
                 opened: win.visible && win.section === "printers"
                 colors: win.colors
             }
+        }
+    }
+
+    // Keep native edge and corner resizing for floating windows.
+    Repeater {
+        model: [Qt.LeftEdge, Qt.RightEdge, Qt.TopEdge, Qt.BottomEdge]
+        MouseArea {
+            required property int modelData
+            readonly property bool vertical: modelData === Qt.LeftEdge || modelData === Qt.RightEdge
+            readonly property int edges: modelData | (vertical
+                ? (mouseY < 10 ? Qt.TopEdge : mouseY > height - 10 ? Qt.BottomEdge : 0)
+                : (mouseX < 10 ? Qt.LeftEdge : mouseX > width - 10 ? Qt.RightEdge : 0))
+            width: vertical ? 5 : parent.width
+            height: vertical ? parent.height : 5
+            x: modelData === Qt.RightEdge ? parent.width - width : 0
+            y: modelData === Qt.BottomEdge ? parent.height - height : 0
+            hoverEnabled: true
+            cursorShape: edges === modelData ? (vertical ? Qt.SizeHorCursor : Qt.SizeVerCursor)
+                : edges === (Qt.LeftEdge | Qt.TopEdge) || edges === (Qt.RightEdge | Qt.BottomEdge)
+                  ? Qt.SizeFDiagCursor : Qt.SizeBDiagCursor
+            onPressed: win.startSystemResize(edges)
         }
     }
 }

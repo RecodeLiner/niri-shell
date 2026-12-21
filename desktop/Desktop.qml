@@ -4,12 +4,14 @@ import Quickshell.Io
 
 Scope {
     id: desktop
+    ScreenshotAnnotation { id: annotation }
     property var spaces: []
     property var windows: []
     property int language: 0
     readonly property CapsIndicator caps: CapsIndicator {}
     readonly property string output: spaces.find(s => s.is_focused)?.output ?? ""
     function handle(e) {
+        if (e.ScreenshotCaptured?.path) annotation.captured(e.ScreenshotCaptured.path)
         if (e.WorkspacesChanged) spaces = e.WorkspacesChanged.workspaces
         if (e.WorkspaceActivated) {
             const a = e.WorkspaceActivated
