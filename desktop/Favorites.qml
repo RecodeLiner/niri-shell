@@ -17,10 +17,19 @@ FileView {
             Language.textFor("favorites", "saveFailed")])
     }
 
+    readonly property string terminalId: Quickshell.env("NIRI_TERMINAL_ID") || ""
+    function resolveId(id) {
+        return id === "@terminal" && terminalId ? terminalId : id
+    }
+    function saveIds(items) {
+        const saved = items.map(id => id === terminalId ? "@terminal" : id)
+        setText(JSON.stringify(saved) + "\n")
+    }
+
     // Only the first edit replaces the defaults. An empty array is intentional.
     readonly property var ids: {
         const data = text()
-        if (!data) return (Quickshell.env(defaults) || "").split(":").filter(Boolean)
+        if (!data) return (Quickshell.env(defaults) || "").split(":").filter(Boolean).map(resolveId)
         try {
             const saved = JSON.parse(data)
             if (Array.isArray(saved) && saved.every(id => typeof id === "string")) {
@@ -28,13 +37,14 @@ FileView {
                 const replacements = new Map([
                     ["org.kde.dolphin", "thunar"],
                     ["org.gnome.Nautilus", "thunar"],
-                    ["org.kde.konsole", "Alacritty"],
-                    ["foot", "Alacritty"],
+                    ["org.kde.konsole", "@terminal"],
+                    ["foot", "@terminal"],
+                    ["Alacritty", "@terminal"],
                     ["brave-origin", "helium"],
                     ["com.brave.Origin", "helium"],
                     ["systemsettings", "nm-connection-editor"]
                 ])
-                return Array.from(new Set(saved.map(id => replacements.get(id) ?? id)))
+                return Array.from(new Set(saved.map(id => resolveId(replacements.get(id) ?? id))))
             }
         } catch (error) {
             console.warn("Invalid app list", path, error)
@@ -50,7 +60,7 @@ FileView {
     function toggle(id) {
         if (!ids || !id) return
         const next = ids.includes(id) ? ids.filter(item => item !== id) : ids.concat(id)
-        setText(JSON.stringify(next) + "\n")
+        saveIds(next)
     }
 
     function move(id, target) {
@@ -59,6 +69,6 @@ FileView {
         const next = ids.slice()
         next.splice(ids.indexOf(id), 1)
         next.splice(ids.indexOf(target), 0, id)
-        setText(JSON.stringify(next) + "\n")
+        saveIds(next)
     }
 }
