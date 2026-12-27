@@ -3,8 +3,6 @@ import Quickshell.Wayland
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.SystemTray
-import Quickshell.Services.Pipewire
-import Quickshell.Services.UPower
 
 PanelWindow {
     id: bar
@@ -24,8 +22,6 @@ PanelWindow {
     required property int count
     readonly property var spaces: wm.spaces.filter(s => s.output === screen.name).sort((a,b) => a.idx - b.idx)
     readonly property var current: spaces.find(s => s.is_active)
-    readonly property var audio: Pipewire.defaultAudioSink?.audio ?? null
-    readonly property var battery: UPower.displayDevice
     anchors { left: true; right: true; bottom: true }
     implicitHeight: 38
     exclusiveZone: 38
@@ -41,7 +37,7 @@ PanelWindow {
         enabled: bar.ui.keepAwake
     }
     // Keep the same layer focus policy while the pointer moves into the popup.
-    WlrLayershell.keyboardFocus: (taskHover.hovered || tasks.pressedTask || taskMenu.visible)
+    WlrLayershell.keyboardFocus: (strip.interacting || taskMenu.visible)
         ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
     // A Wayland popup can stay open when the parent panel receives a click.
@@ -176,112 +172,18 @@ PanelWindow {
             onClicked: bar.ui.toggle("shortcuts", bar.screen.name)
         }
         Divider {}
-        Flickable {
+        TaskStrip {
             id: strip
             Layout.fillWidth: true
             Layout.minimumWidth: 0
             Layout.preferredHeight: 28
-            clip: true
-            contentWidth: tasks.implicitWidth
-            contentHeight: 28
-            boundsBehavior: Flickable.StopAtBounds
-            TaskModel {
-                id: taskModel
-                allWindows: bar.wm.windows
-                workspaceId: bar.current?.id
-            }
-            function scrollBy(delta) {
-                contentX = Math.max(0, Math.min(Math.max(0, contentWidth - width), contentX - delta))
-            }
-            onContentWidthChanged: scrollBy(0)
-            onWidthChanged: scrollBy(0)
-            Row {
-                id: tasks
-                HoverHandler { id: taskHover }
-                // Reuse buttons on focus changes. Freeze their targets until the click finishes.
-                property Item pressedTask: null
-                property var entries: []
-                property int dragIndex: -1
-                property real pointerX: 0
-                readonly property int destination: {
-                    if (dragIndex < 0) return -1
-                    const i = Math.floor((strip.contentX + pointerX) / (buttonWidth + spacing))
-                    return Math.max(0, Math.min(i, entries.length - 1))
-                }
-                readonly property int buttonWidth: 34
-                Timer {
-                    running: tasks.dragIndex >= 0 && (tasks.pointerX < 20 || tasks.pointerX > strip.width - 20)
-                    repeat: true
-                    interval: 35
-                    onTriggered: strip.scrollBy(tasks.pointerX < 20 ? 10 : -10)
-                }
-                function finishDrag(inside) {
-                    const from = dragIndex, to = destination
-                    dragIndex = -1
-                    if (!inside || from < 0 || from === to || pointerX < 0 || pointerX > strip.width) return
-                    taskModel.moveWindow(entries[from].win.id, entries[to].win.id)
-                }
-                Binding on entries {
-                    when: !tasks.pressedTask
-                    value: taskModel.items
-                    restoreMode: Binding.RestoreNone
-                }
-                function resumeUpdates() {
-                    if (!pressedTask?.pressed) pressedTask = null
-                }
-                spacing: 3
-                Repeater {
-                    model: tasks.entries.length
-                    delegate: Chip {
-                        id: task
-                        required property int index
-                        readonly property var modelData: tasks.entries[index] ?? {}
-                        readonly property var app: modelData.app
-                        readonly property var win: modelData.win
-                        colors: bar.colors
-                        icon: Quickshell.iconPath(app?.icon || "application-x-executable", "application-x-executable")
-                        width: tasks.buttonWidth
-                        height: 28
-                        draggable: true
-                        onDragging: x => {
-                            tasks.pointerX = mapToItem(strip, x, 0).x
-                            tasks.dragIndex = index
-                        }
-                        onDropped: inside => tasks.finishDrag(inside)
-                        opacity: tasks.dragIndex === index ? 0.5 : 1
-                        border.width: tasks.destination === index ? 2 : 0
-                        border.color: colors.accent
-                        Accessible.role: Accessible.Button
-                        readonly property string hint: win?.title || app?.name || win?.app_id || ""
-                        Accessible.name: hint
-                        onHoveredChanged: bar.hover(task, hovered)
-                        readonly property var windowId: win?.id
-                        onWindowIdChanged: if (hovered) bar.hover(task, true)
-                        color: pressed ? Qt.alpha(colors.accent, 0.25)
-                            : hovered ? colors.raised
-                            : win?.is_focused ? Qt.alpha(colors.accent, 0.14) : "transparent"
-                        onPressedChanged: {
-                            if (pressed) tasks.pressedTask = task
-                            else Qt.callLater(tasks.resumeUpdates)
-                        }
-                        onClicked: modifiers => {
-                            if (app && (modifiers & Qt.ShiftModifier)) bar.ui.newWindow(app)
-                            else if (win) bar.wm.action("focus-window", "--id", String(win.id))
-                        }
-                        onRightClicked: taskMenu.openFor(task, app, win)
-                        onScrolled: delta => strip.scrollBy(delta)
-                        Rectangle {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            anchors.bottom: parent.bottom
-                            visible: !!task.win
-                            width: task.win?.is_focused ? 18 : 6
-                            height: 3
-                            radius: 2
-                            color: task.win?.is_focused ? bar.colors.accent : bar.colors.muted
-                        }
-                    }
-                }
-            }
+            colors: bar.colors
+            windows: bar.wm.windows
+            workspaceId: bar.current?.id
+            onHintRequested: (task, active) => bar.hover(task, active)
+            onFocusWindow: windowId => bar.wm.action("focus-window", "--id", String(windowId))
+            onNewWindow: app => bar.ui.newWindow(app)
+            onMenuRequested: (task, app, win) => taskMenu.openFor(task, app, win)
         }
         Divider {}
         Repeater {
@@ -358,129 +260,17 @@ PanelWindow {
             onClicked: bar.ui.toggle("calendar", bar.screen.name)
             onRightClicked: bar.ui.toggle("inbox", bar.screen.name)
         }
-        Rectangle {
+        StatusButton {
             id: controls
-            readonly property bool expanded: bar.ui.menu === "session" && bar.ui.target === bar.screen.name
-            readonly property string title: Language.textFor("bar", "controls")
-            readonly property string hint: overBattery
-                ? (bar.ui.keepAwake ? Language.textFor("bar", "keepAwakeOn") : Language.textFor("bar", "keepAwakeOff"))
-                    + Language.textFor("bar", "toggleHint")
-                : Language.textFor("bar", "volumeHint")
-            readonly property bool overBattery: batteryIcon.visible && controlHit.mouseX >= status.x + batteryIcon.x
-                && controlHit.mouseX < status.x + split.x
-            implicitWidth: status.implicitWidth + 20
-            implicitHeight: 30
             Layout.leftMargin: 4
-            radius: 15
-            color: expanded || controlHit.containsMouse
-                ? Qt.tint(bar.colors.raised, Qt.alpha(bar.colors.accent, 0.18)) : bar.colors.raised
-            border.color: Qt.alpha(bar.colors.accent, expanded || controlHit.containsMouse ? 0.7 : 0.32)
-            Accessible.role: Accessible.Button
-            Accessible.name: hint
-            Accessible.onPressAction: bar.ui.toggle("session", bar.screen.name)
-
-            component StatusIcon: Image {
-                width: 16
-                height: 16
-                sourceSize.width: width * Screen.devicePixelRatio
-                sourceSize.height: height * Screen.devicePixelRatio
-                fillMode: Image.PreserveAspectFit
-                anchors.verticalCenter: parent.verticalCenter
-            }
-            component StatusText: Text {
-                anchors.verticalCenter: parent.verticalCenter
-                font.pixelSize: 13
-                font.weight: Font.Medium
-                color: bar.colors.ink
-            }
-            Row {
-                id: status
-                anchors.centerIn: parent
-                spacing: 5
-                StatusIcon {
-                    source: Quickshell.iconPath(!bar.audio || bar.audio.muted ? "audio-volume-muted"
-                        : bar.audio.volume < 0.35 ? "audio-volume-low"
-                        : bar.audio.volume < 0.7 ? "audio-volume-medium" : "audio-volume-high")
-                }
-                StatusText {
-                    visible: !!bar.audio && !bar.audio.muted
-                    text: Math.round((bar.audio?.volume ?? 0) * 100) + "%"
-                }
-                Item {
-                    id: batteryIcon
-                    visible: bar.battery?.isPresent ?? false
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 22
-                    height: 14
-                    readonly property real level: Math.min(1, Math.max(0, bar.battery?.percentage ?? 0))
-                    readonly property color ink: bar.ui.keepAwake ? bar.colors.accent
-                        : !UPower.onBattery ? bar.colors.good : level < 0.2 ? bar.colors.warning : bar.colors.ink
-                    Rectangle {
-                        width: 19
-                        height: 12
-                        y: 1
-                        radius: 3
-                        color: "transparent"
-                        border.color: batteryIcon.ink
-                        Rectangle {
-                            visible: !bar.ui.keepAwake
-                            x: 2; y: 2; height: 8
-                            width: Math.round(15 * batteryIcon.level)
-                            color: batteryIcon.ink
-                            radius: 1
-                        }
-                        Row {
-                            visible: bar.ui.keepAwake
-                            anchors.centerIn: parent
-                            spacing: 3
-                            Repeater {
-                                model: 2
-                                Rectangle { width: 3; height: 7; radius: 1; color: batteryIcon.ink }
-                            }
-                        }
-                    }
-                    Rectangle { x: 20; y: 5; width: 2; height: 4; radius: 1; color: batteryIcon.ink }
-                }
-                StatusText {
-                    visible: batteryIcon.visible
-                    text: Math.round((bar.battery?.percentage ?? 0) * 100) + "%"
-                    color: UPower.onBattery && bar.battery?.percentage < 0.2 ? bar.colors.warning : bar.colors.ink
-                }
-                Rectangle {
-                    id: split
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 1
-                    height: 14
-                    color: Qt.alpha(bar.colors.muted, 0.45)
-                }
-                StatusText {
-                    visible: bar.width >= 1100
-                    text: controls.title
-                    color: bar.colors.accent
-                }
-                StatusIcon {
-                    source: Quickshell.iconPath(controls.expanded ? "go-down" : "go-up")
-                }
-            }
-            MouseArea {
-                id: controlHit
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-                onContainsMouseChanged: bar.hover(controls, containsMouse)
-                onPressed: bar.hover(controls, false)
-                onClicked: mouse => {
-                    if (mouse.button === Qt.LeftButton) bar.ui.toggle("session", bar.screen.name)
-                    else if (mouse.button === Qt.MiddleButton) {
-                        if (controls.overBattery) bar.ui.toggleAwake()
-                    } else if (controls.overBattery) bar.ui.cycleProfile()
-                    else if (bar.audio) bar.audio.muted = !bar.audio.muted
-                }
-                onWheel: event => {
-                    if (bar.audio) bar.audio.volume = Math.max(0, Math.min(1, bar.audio.volume + Math.sign(event.angleDelta.y) * 0.05))
-                }
-            }
+            colors: bar.colors
+            expanded: bar.ui.menu === "session" && bar.ui.target === bar.screen.name
+            showTitle: bar.width >= 1100
+            keepAwake: bar.ui.keepAwake
+            onHintRequested: active => bar.hover(controls, active)
+            onTogglePanel: bar.ui.toggle("session", bar.screen.name)
+            onToggleAwake: bar.ui.toggleAwake()
+            onCycleProfile: bar.ui.cycleProfile()
         }
     }
 }

@@ -32,22 +32,14 @@ Scope {
         }
         if (e.WindowClosed) windows = windows.filter(w => w.id !== e.WindowClosed.id)
         if (e.WindowFocusChanged) windows = windows.map(w => Object.assign({}, w, {is_focused: w.id === e.WindowFocusChanged.id}))
-        if (e.KeyboardLayoutsChanged || e.KeyboardLayoutSwitched) caps.refresh()
-        if (e.KeyboardLayoutsChanged) language = e.KeyboardLayoutsChanged.keyboard_layouts.current_idx
-        if (e.KeyboardLayoutSwitched) language = e.KeyboardLayoutSwitched.idx
     }
-    Process {
-        id: events
-        command: ["niri", "msg", "--json", "event-stream"]
-        running: true
-        stdout: SplitParser {
-            onRead: line => {
-                if (line.trim()) desktop.handle(JSON.parse(line))
-            }
+    NiriEvents {
+        onEventReceived: event => desktop.handle(event)
+        onLayoutReceived: index => {
+            desktop.language = index
+            desktop.caps.refresh()
         }
-        onExited: reconnect.restart()
     }
-    Timer { id: reconnect; interval: 1500; onTriggered: events.running = true }
     function action(...args) {
         Quickshell.execDetached(["niri", "msg", "action"].concat(args))
     }

@@ -4,7 +4,7 @@ import Quickshell.Io
 
 Scope {
     id: cycle
-    SystemClock { id: clock; precision: SystemClock.Minutes }
+    ResumeClock { id: clock; precision: SystemClock.Minutes }
     readonly property date now: clock.date
     property string zone: ""
     readonly property var location: coordinates(zone, zones.text())

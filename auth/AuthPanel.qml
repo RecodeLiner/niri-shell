@@ -26,7 +26,6 @@ Item {
         accentSource: panel.root.accent.toString()
         mode: ["light", "dark"].includes(modeFile.text().trim()) ? modeFile.text().trim() : "auto"
     }
-    SystemClock { id: clock; precision: SystemClock.Minutes }
     Process {
         id: power
         onExited: (code, state) => {
@@ -94,13 +93,13 @@ Item {
         spacing: 6
         LabelText {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: Qt.formatDateTime(clock.date, "HH:mm")
+            text: Qt.formatDateTime(colors.daylight.now, "HH:mm")
             font.pixelSize: Math.min(100, panel.height * 0.13)
             font.weight: Font.Light
         }
         LabelText {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: clock.date.toLocaleDateString(Language.dateLocale, "dddd, d MMMM")
+            text: colors.daylight.now.toLocaleDateString(Language.dateLocale, "dddd, d MMMM")
             font.pixelSize: 19
             color: "#dce1f9"
         }

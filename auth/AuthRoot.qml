@@ -17,18 +17,11 @@ ShellRoot {
     readonly property color accent: /^#[0-9a-f]{6}$/i.test(colorFile.text().trim())
         ? colorFile.text().trim() : "#8e95ff"
     property string layout: ""
-    Process {
-        running: !!Quickshell.env("NIRI_SOCKET")
-        command: [Quickshell.env("LOGIN_NIRI") || "niri", "msg", "-j", "event-stream"]
-        stdout: SplitParser {
-            onRead: data => {
-                const e = JSON.parse(data)
-                const idx = e.KeyboardLayoutSwitched?.idx ?? e.KeyboardLayoutsChanged?.keyboard_layouts.current_idx
-                if (idx !== undefined) {
-                    auth.layout = idx === 1 ? "RU" : "EN"
-                    auth.refreshCaps()
-                }
-            }
+    NiriEvents {
+        executable: Quickshell.env("LOGIN_NIRI") || "niri"
+        onLayoutReceived: index => {
+            auth.layout = index === 1 ? "RU" : "EN"
+            auth.refreshCaps()
         }
     }
 }

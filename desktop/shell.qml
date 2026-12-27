@@ -100,7 +100,7 @@ ShellRoot {
         }
     }
     PwObjectTracker { objects: [Pipewire.defaultAudioSink, Pipewire.defaultAudioSource].filter(Boolean) }
-    SystemClock { id: clock; precision: SystemClock.Seconds }
+    ResumeClock { id: clock; precision: SystemClock.Seconds }
 
     property bool keepAwake: false
     function toggleAwake() { keepAwake = !keepAwake }

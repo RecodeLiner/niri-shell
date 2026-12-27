@@ -16,7 +16,6 @@ PanelWindow {
     readonly property bool calendar: page === "calendar"
     readonly property bool apps: page === "apps"
     readonly property bool shortcuts: page === "shortcuts"
-    readonly property var launchers: shortcuts ? ui.pins : ui.favorites
     anchors { top: true; bottom: true; left: true; right: true }
     WlrLayershell.layer: WlrLayer.Overlay
     // Keep the fast path on the desktop, but get out of the way of direct scanout.
@@ -31,7 +30,6 @@ PanelWindow {
     }
     exclusionMode: ExclusionMode.Ignore
     color: opened ? "#44081020" : "transparent"
-    Catalog { id: catalog; search: query.text }
     Menu {
         id: appMenu
         palette: drawerRoot.colors.controls
@@ -70,7 +68,7 @@ PanelWindow {
         if (!app) return
         closeMenu()
         ui.launch(app)
-        query.clear()
+        browser.clearSearch()
     }
     function run(command) {
         closeMenu()
@@ -79,18 +77,12 @@ PanelWindow {
     onPageChanged: {
         if (!page) { appMenu.close(); return }
         if (page === "apps" || page === "shortcuts") favorites.positionViewAtBeginning()
-        if (page === "apps") {
-            catalog.selected = "all"
-            query.clear()
-            sections.positionViewAtBeginning()
-            results.currentIndex = 0
-            results.positionViewAtBeginning()
-        }
+        if (page === "apps") browser.reset()
         Qt.callLater(focusMenu)
     }
     function focusMenu() {
         if (!opened) return
-        if (apps) query.forceActiveFocus()
+        if (apps) browser.focusSearch()
         else if (page === "clipboard") clips.focusSearch()
         else card.forceActiveFocus()
     }
@@ -134,7 +126,7 @@ PanelWindow {
                 Chip { colors: drawerRoot.colors; label: "✕"; onClicked: drawerRoot.closeMenu() }
             }
             ColumnLayout {
-                visible: (drawerRoot.shortcuts || (drawerRoot.apps && !query.text)) && favorites.count > 0
+                visible: (drawerRoot.shortcuts || (drawerRoot.apps && !browser.searching)) && favorites.count > 0
                 Layout.fillWidth: true
                 spacing: 5
                 Text {
@@ -147,114 +139,14 @@ PanelWindow {
                     color: drawerRoot.colors.muted
                     font.pixelSize: 13
                 }
-                ListView {
+                FavoriteStrip {
                     id: favorites
                     Layout.fillWidth: true
                     Layout.preferredHeight: 66
-                    orientation: ListView.Horizontal
-                    boundsBehavior: Flickable.StopAtBounds
-                    clip: true
-                    model: drawerRoot.launchers.apps
-                    readonly property real cellWidth: Math.min(116, Math.max(80, width / Math.max(1, count)))
-                    readonly property string hoveredName: itemAtIndex(hoveredIndex)?.modelData.name ?? ""
-                    property int hoveredIndex: -1
-                    property int dragging: -1
-                    onModelChanged: hoveredIndex = -1
-                    onVisibleChanged: if (!visible) hoveredIndex = -1
-                    property real pointerX: 0
-                    readonly property int destination: Math.max(0, Math.min(count - 1,
-                        Math.floor((contentX + pointerX) / cellWidth)))
-                    Timer {
-                        interval: 30
-                        repeat: true
-                        running: favorites.dragging >= 0 && (favorites.pointerX < 24 || favorites.pointerX > favorites.width - 24)
-                        onTriggered: favorites.scrollBy(favorites.pointerX < 24 ? -10 : 10)
-                    }
-                    function scrollBy(delta) {
-                        contentX = Math.max(0, Math.min(Math.max(0, contentWidth - width), contentX + delta))
-                    }
-                    ScrollBar.horizontal: ScrollBar { palette: drawerRoot.colors.controls }
-                    delegate: Item {
-                        id: favorite
-                        required property var modelData
-                        required property int index
-                        width: favorites.cellWidth
-                        opacity: favorites.dragging === index ? 0.5 : 1
-                        height: 60
-                        Rectangle {
-                            anchors.fill: parent
-                            anchors.leftMargin: 3
-                            anchors.rightMargin: 3
-                            radius: 16
-                            color: drawerRoot.colors.raised
-                            opacity: favoriteHit.containsMouse ? 1 : 0.6
-                            border.width: favorites.dragging >= 0 && favorites.destination === favorite.index ? 2 : 0
-                            border.color: drawerRoot.colors.accent
-                        }
-                        Image {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            y: 5
-                            width: 28
-                            height: 28
-                            sourceSize.width: width * Screen.devicePixelRatio
-                            sourceSize.height: height * Screen.devicePixelRatio
-                            fillMode: Image.PreserveAspectFit
-                            asynchronous: true
-                            source: Quickshell.iconPath(favorite.modelData.icon, "application-x-executable")
-                        }
-                        Text {
-                            y: 37
-                            width: parent.width - 14
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            horizontalAlignment: Text.AlignHCenter
-                            text: favorite.modelData.name
-                            textFormat: Text.PlainText
-                            font.pixelSize: 12
-                            color: drawerRoot.colors.ink
-                            elide: Text.ElideRight
-                        }
-                        MouseArea {
-                            id: favoriteHit
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            acceptedButtons: Qt.LeftButton | Qt.RightButton
-                            preventStealing: true
-                            onEntered: favorites.hoveredIndex = favorite.index
-                            onExited: if (favorites.hoveredIndex === favorite.index) favorites.hoveredIndex = -1
-                            property real startX: 0
-                            property bool moved: false
-                            cursorShape: moved && pressed ? Qt.ClosedHandCursor : Qt.PointingHandCursor
-                            onPressed: mouse => {
-                                moved = false
-                                startX = mapToItem(favorites, mouse.x, mouse.y).x
-                            }
-                            onPositionChanged: mouse => {
-                                if (!(pressedButtons & Qt.LeftButton)) return
-                                const x = mapToItem(favorites, mouse.x, mouse.y).x
-                                if (!moved && Math.abs(x - startX) < Qt.styleHints.startDragDistance) return
-                                moved = true
-                                favorites.pointerX = x
-                                favorites.dragging = favorite.index
-                            }
-                            onCanceled: favorites.dragging = -1
-                            onReleased: mouse => {
-                                if (!moved) return
-                                const target = favorites.model[favorites.destination]
-                                favorites.dragging = -1
-                                if (target && mouse.y >= 0 && mouse.y < height)
-                                    drawerRoot.launchers.move(favorite.modelData.id, target.id)
-                            }
-                            onClicked: mouse => {
-                                if (moved) return
-                                if (mouse.button === Qt.RightButton) appMenu.showFor(favorite.modelData, favoriteHit, mouse)
-                                else drawerRoot.launch(favorite.modelData)
-                            }
-                        }
-                    }
-                    WheelHandler {
-                        orientation: Qt.Vertical
-                        onWheel: event => favorites.scrollBy(-event.angleDelta.y)
-                    }
+                    colors: drawerRoot.colors
+                    launchers: drawerRoot.shortcuts ? drawerRoot.ui.pins : drawerRoot.ui.favorites
+                    onLaunch: app => drawerRoot.launch(app)
+                    onMenuRequested: (app, area, mouse) => appMenu.showFor(app, area, mouse)
                 }
             }
             Text {
@@ -264,140 +156,17 @@ PanelWindow {
                 color: drawerRoot.colors.muted
                 text: Language.textFor("menuLayer", "shortcutHint")
             }
-            TextField {
-                palette: drawerRoot.colors.controls
-                id: query
-                enabled: !power.pending
-                focus: drawerRoot.apps && !power.pending
-                visible: drawerRoot.apps
-                Layout.fillWidth: true
-                Layout.preferredHeight: 42
-                color: drawerRoot.colors.ink
-                placeholderText: Language.textFor("menuLayer", "searchIn").arg(catalog.current.title)
-                placeholderTextColor: drawerRoot.colors.muted
-                font.pixelSize: 15
-                leftPadding: 14
-                background: Rectangle { radius: 9; color: drawerRoot.colors.raised }
-                Keys.onDownPressed: results.incrementCurrentIndex()
-                Keys.onUpPressed: results.decrementCurrentIndex()
-                Keys.onEscapePressed: drawerRoot.escapeMenu()
-                onAccepted: drawerRoot.launch(results.model[Math.max(0, results.currentIndex)])
-                onTextChanged: {
-                    results.currentIndex = 0
-                    results.positionViewAtBeginning()
-                }
-            }
-            RowLayout {
+            AppBrowser {
+                id: browser
                 visible: drawerRoot.apps
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                spacing: 12
-                ListView {
-                    id: sections
-                    Layout.preferredWidth: Math.min(188, card.width * 0.32)
-                    Layout.fillHeight: true
-                    clip: true
-                    spacing: 3
-                    model: catalog.sections
-                    ScrollBar.vertical: ScrollBar { palette: drawerRoot.colors.controls }
-                    delegate: Rectangle {
-                        id: group
-                        required property var modelData
-                        readonly property bool chosen: catalog.current.key === modelData.key
-                        width: sections.width - 6
-                        height: 34
-                        radius: 7
-                        color: chosen ? drawerRoot.colors.accent : hit.containsMouse ? drawerRoot.colors.raised : "transparent"
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: 9
-                            anchors.rightMargin: 9
-                            Text {
-                                Layout.fillWidth: true
-                                color: group.chosen ? drawerRoot.colors.surface : drawerRoot.colors.ink
-                                text: group.modelData.title
-                                font.pixelSize: 13
-                                elide: Text.ElideRight
-                            }
-                            Text {
-                                color: group.chosen ? drawerRoot.colors.surface : drawerRoot.colors.muted
-                                text: group.modelData.apps.length
-                                font.pixelSize: 12
-                            }
-                        }
-                        MouseArea {
-                            id: hit
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                catalog.selected = group.modelData.key
-                                query.forceActiveFocus()
-                            }
-                        }
-                    }
-                }
-                ListView {
-                    id: results
-                    reuseItems: true
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    clip: true
-                    spacing: 2
-                    boundsBehavior: Flickable.StopAtBounds
-                    ScrollBar.vertical: ScrollBar { palette: drawerRoot.colors.controls }
-                    model: catalog.results
-                    onModelChanged: {
-                        currentIndex = model.length ? 0 : -1
-                        positionViewAtBeginning()
-                    }
-                    delegate: Rectangle {
-                        id: entry
-                        required property var modelData
-                        required property int index
-                        width: results.width - 10
-                        height: 45
-                        radius: 8
-                        color: over.containsMouse || ListView.isCurrentItem ? drawerRoot.colors.raised : "transparent"
-                        Image {
-                            id: appIcon
-                            x: 10
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: 24
-                            height: 24
-                            fillMode: Image.PreserveAspectFit
-                            sourceSize.width: width * Screen.devicePixelRatio
-                            sourceSize.height: height * Screen.devicePixelRatio
-                            asynchronous: true
-                            source: Quickshell.iconPath(entry.modelData.icon, "application-x-executable")
-                        }
-                        Text {
-                            anchors { left: appIcon.right; leftMargin: 12; right: parent.right; verticalCenter: parent.verticalCenter }
-                            text: entry.modelData.name
-                            textFormat: Text.PlainText
-                            color: drawerRoot.colors.ink
-                            elide: Text.ElideRight
-                            font.pixelSize: 14
-                        }
-                        MouseArea {
-                            id: over
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            acceptedButtons: Qt.LeftButton | Qt.RightButton
-                            onClicked: mouse => {
-                                if (mouse.button === Qt.RightButton) appMenu.showFor(entry.modelData, over, mouse)
-                                else drawerRoot.launch(entry.modelData)
-                            }
-                        }
-                    }
-                    Text {
-                        anchors.centerIn: parent
-                        visible: results.count === 0
-                        color: drawerRoot.colors.muted
-                        text: Language.textFor("menuLayer", "emptySearch")
-                    }
-                }
+                colors: drawerRoot.colors
+                pending: !!power.pending
+                sectionWidth: Math.min(188, card.width * 0.32)
+                onEscapeRequested: drawerRoot.escapeMenu()
+                onLaunch: app => drawerRoot.launch(app)
+                onMenuRequested: (app, area, mouse) => appMenu.showFor(app, area, mouse)
             }
             MonthView {
                 visible: drawerRoot.calendar

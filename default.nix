@@ -9,8 +9,10 @@ pkgs:
     "AuthPanel.qml" = ./auth/AuthPanel.qml;
     "AuthRoot.qml" = ./auth/AuthRoot.qml;
     "CapsIndicator.qml" = ./desktop/CapsIndicator.qml;
+    "NiriEvents.qml" = ./desktop/NiriEvents.qml;
     "Theme.qml" = ./desktop/Theme.qml;
     "Daylight.qml" = ./desktop/Daylight.qml;
+    "ResumeClock.qml" = ./desktop/ResumeClock.qml;
     "Language.qml" = ./desktop/Language.qml;
     locales = ./desktop/locales;
   };
