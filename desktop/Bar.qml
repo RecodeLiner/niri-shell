@@ -22,6 +22,23 @@ PanelWindow {
     required property int count
     readonly property var spaces: wm.spaces.filter(s => s.output === screen.name).sort((a,b) => a.idx - b.idx)
     readonly property var current: spaces.find(s => s.is_active)
+    // Coordinates are local to the workspace, including on secondary outputs.
+    readonly property int cornerRadius: {
+        const radius = colors.panelRadius
+        if (!radius || !current || !screen) return radius
+        // maximize-column keeps the 8px Niri gaps. Allow one pixel for fractional scaling.
+        const margin = 8 + 1
+        const bottom = screen.height - exclusiveZone
+        const filled = wm.windows.some(w => {
+            if (w.workspace_id !== current.id) return false
+            const pos = w.layout?.tile_pos_in_workspace_view
+            const size = w.layout?.tile_size
+            return pos && size && pos[0] <= margin && pos[1] <= margin
+                && pos[0] + size[0] >= screen.width - margin
+                && pos[1] + size[1] >= bottom - margin
+        })
+        return filled ? 0 : radius
+    }
     anchors { left: true; right: true; bottom: true }
     implicitHeight: 38
     exclusiveZone: 38
@@ -29,8 +46,8 @@ PanelWindow {
     Rectangle {
         anchors.fill: parent
         color: bar.colors.surfaceBackground
-        topLeftRadius: bar.colors.panelRadius
-        topRightRadius: bar.colors.panelRadius
+        topLeftRadius: bar.cornerRadius
+        topRightRadius: bar.cornerRadius
     }
     IdleInhibitor {
         window: bar
@@ -132,7 +149,7 @@ PanelWindow {
         color: Qt.alpha(bar.colors.muted, 0.34)
     }
     Rectangle {
-        x: bar.colors.panelRadius
+        x: bar.cornerRadius
         width: parent.width - 2 * x
         height: 1
         color: Qt.alpha(bar.colors.muted, 0.26)

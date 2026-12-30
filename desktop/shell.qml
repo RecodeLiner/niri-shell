@@ -44,7 +44,8 @@ ShellRoot {
         mode: paletteState.publicMode
         accent: shell.appearance.accent || paletteState.accent.toString()
     }
-    readonly property Favorites favorites: Favorites {}
+    // Keep the original shared list as the starting point for each output.
+    readonly property Favorites favoriteDefaults: Favorites {}
     readonly property Favorites pins: Favorites {
         fileName: "pinned.json"
         defaults: "NIRI_PINNED"
@@ -241,6 +242,10 @@ ShellRoot {
                 Component.onCompleted: if (requested) active = true
                 MenuLayer {
                     screen: output.modelData
+                    favoriteApps: Favorites {
+                        fileName: "favorites-" + encodeURIComponent(output.modelData.name) + ".json"
+                        defaultIds: shell.favoriteDefaults.ids
+                    }
                     ui: shell
                     colors: paletteState
                     notes: inbox.trackedNotifications.values

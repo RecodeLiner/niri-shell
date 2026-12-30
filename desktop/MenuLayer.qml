@@ -7,6 +7,7 @@ import Quickshell.Wayland
 PanelWindow {
     id: drawerRoot
     required property var ui
+    required property Favorites favoriteApps
     required property var colors
     required property var notes
     property bool initialized: false
@@ -34,7 +35,7 @@ PanelWindow {
         id: appMenu
         palette: drawerRoot.colors.controls
         property string appId: ""
-        readonly property bool pinned: drawerRoot.ui.favorites.ids?.includes(appId) ?? false
+        readonly property bool pinned: drawerRoot.favoriteApps.ids?.includes(appId) ?? false
         popupType: Popup.Item
         enter: Transition {}
         exit: Transition {}
@@ -46,10 +47,10 @@ PanelWindow {
         onClosed: drawerRoot.focusMenu()
         MenuItem {
             visible: !drawerRoot.shortcuts
-            enabled: !!drawerRoot.ui.favorites.ids
+            enabled: !!drawerRoot.favoriteApps.ids
             text: appMenu.pinned ? Language.textFor("menuLayer", "removeFavorite")
                                  : Language.textFor("menuLayer", "addFavorite")
-            onTriggered: drawerRoot.ui.favorites.toggle(appMenu.appId)
+            onTriggered: drawerRoot.favoriteApps.toggle(appMenu.appId)
         }
         MenuItem {
             enabled: !!drawerRoot.ui.pins.ids
@@ -144,7 +145,7 @@ PanelWindow {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 66
                     colors: drawerRoot.colors
-                    launchers: drawerRoot.shortcuts ? drawerRoot.ui.pins : drawerRoot.ui.favorites
+                    launchers: drawerRoot.shortcuts ? drawerRoot.ui.pins : drawerRoot.favoriteApps
                     onLaunch: app => drawerRoot.launch(app)
                     onMenuRequested: (app, area, mouse) => appMenu.showFor(app, area, mouse)
                 }
@@ -214,6 +215,7 @@ PanelWindow {
             }
             ControlCenter {
                 id: controls
+                outputName: drawerRoot.screen?.name ?? ""
                 visible: drawerRoot.page === "session"
                 Layout.fillWidth: true
                 Layout.fillHeight: true

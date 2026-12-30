@@ -5,6 +5,7 @@ import Quickshell.Io
 FileView {
     property string fileName: "favorites.json"
     property string defaults: "NIRI_FAVORITES"
+    property var defaultIds: (Quickshell.env(defaults) || "").split(":").filter(Boolean).map(resolveId)
     path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state")
           + "/quickshell/niri/" + fileName
     blockLoading: true
@@ -29,7 +30,7 @@ FileView {
     // Only the first edit replaces the defaults. An empty array is intentional.
     readonly property var ids: {
         const data = text()
-        if (!data) return (Quickshell.env(defaults) || "").split(":").filter(Boolean).map(resolveId)
+        if (!data) return defaultIds
         try {
             const saved = JSON.parse(data)
             if (Array.isArray(saved) && saved.every(id => typeof id === "string")) {

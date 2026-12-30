@@ -82,6 +82,8 @@
     "battery": "Батарея",
     "brightness": "Яркость",
     "brightnessFailed": "Не удалось изменить яркость экрана",
+    "brightnessUnavailable": "Недоступно",
+    "ddcUnavailable": "DDC/CI недоступен",
     "connections": "Подключения",
     "displayBrightness": "Яркость экрана",
     "dndOff": "Не беспокоить · Выкл.",

@@ -13,6 +13,7 @@ Flickable {
     id: center
     required property var colors
     required property var ui
+    required property string outputName
     signal execute(var command)
     signal openNetwork()
     signal openSettings()
@@ -24,10 +25,7 @@ Flickable {
     contentHeight: groups.implicitHeight
     clip: true
     boundsBehavior: Flickable.StopAtBounds
-    onVisibleChanged: if (visible) {
-        contentY = 0
-        brightness.refresh()
-    }
+    onVisibleChanged: if (visible) contentY = 0
     ScrollBar.vertical: ScrollBar { palette: center.colors.controls }
 
     component Rule: Rectangle {
@@ -164,11 +162,14 @@ Flickable {
         Rule {}
         Brightness {
             id: brightness
+            outputName: center.outputName
+            opened: center.visible
             onFailed: Quickshell.execDetached(["notify-send", Language.textFor("controlCenter", "brightness"),
                 Language.textFor("controlCenter", "brightnessFailed")])
         }
         RowLayout {
-            visible: brightness.percent >= 0
+            visible: brightness.supported
+            Layout.preferredHeight: displayLevel.implicitHeight
             Layout.fillWidth: true
             Heading {
                 Layout.fillWidth: false
@@ -176,21 +177,32 @@ Flickable {
             }
             LevelSlider {
                 id: displayLevel
-                Accessible.name: Language.textFor("controlCenter", "displayBrightness")
-                from: 1
+                Accessible.name: Language.textFor("controlCenter", "displayBrightness") + " · " + center.outputName
+                visible: brightness.available
+                from: brightness.internal ? 1 : 0
                 to: 100
                 stepSize: 1
                 value: brightness.percent
                 onMoved: brightness.request(Math.round(value))
             }
             Text {
+                visible: !brightness.available
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignRight
+                color: center.colors.muted
+                font.pixelSize: 13
+                text: brightness.loading ? "…" : Language.textFor("controlCenter",
+                    brightness.internal ? "brightnessUnavailable" : "ddcUnavailable")
+            }
+            Text {
+                visible: brightness.available
                 Layout.preferredWidth: 48
                 horizontalAlignment: Text.AlignRight
                 color: center.colors.ink
                 text: Math.round(displayLevel.value) + "%"
             }
         }
-        Rule { visible: brightness.percent >= 0 }
+        Rule { visible: brightness.supported }
         Heading { text: Language.textFor("controlCenter", "sound") }
         RowLayout {
             Layout.fillWidth: true

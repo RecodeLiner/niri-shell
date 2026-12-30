@@ -82,6 +82,8 @@
     "battery": "Battery",
     "brightness": "Brightness",
     "brightnessFailed": "Unable to set display brightness",
+    "brightnessUnavailable": "Unavailable",
+    "ddcUnavailable": "DDC/CI unavailable",
     "connections": "Connections",
     "displayBrightness": "Display brightness",
     "dndOff": "Do not disturb · Off",

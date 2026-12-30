@@ -30,6 +30,11 @@ Scope {
             const w = e.WindowOpenedOrChanged.window
             windows = windows.some(v => v.id === w.id) ? windows.map(v => v.id === w.id ? w : v) : windows.concat([w])
         }
+        if (e.WindowLayoutsChanged) {
+            const changes = new Map(e.WindowLayoutsChanged.changes)
+            windows = windows.map(w => changes.has(w.id)
+                ? Object.assign({}, w, {layout: changes.get(w.id)}) : w)
+        }
         if (e.WindowClosed) windows = windows.filter(w => w.id !== e.WindowClosed.id)
         if (e.WindowFocusChanged) windows = windows.map(w => Object.assign({}, w, {is_focused: w.id === e.WindowFocusChanged.id}))
     }
