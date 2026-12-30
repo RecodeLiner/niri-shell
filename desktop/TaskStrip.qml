@@ -5,7 +5,8 @@ import Quickshell
 Flickable {
     id: strip
     required property var colors
-    required property var windows
+    required property var wm
+    required property string outputName
     required property var workspaceId
     readonly property bool interacting: taskHover.hovered || !!tasks.pressedTask
     signal hintRequested(Item task, bool active)
@@ -19,7 +20,7 @@ Flickable {
     boundsBehavior: Flickable.StopAtBounds
     TaskModel {
         id: taskModel
-        allWindows: strip.windows
+        allWindows: strip.wm.windows
         workspaceId: strip.workspaceId
     }
     function scrollBy(delta) {
@@ -33,28 +34,9 @@ Flickable {
         // Reuse buttons on focus changes. Freeze their targets until the click finishes.
         property Chip pressedTask: null
         property var entries: []
-        property int dragIndex: -1
-        property real pointerX: 0
-        readonly property int destination: {
-            if (dragIndex < 0) return -1
-            const i = Math.floor((strip.contentX + pointerX) / (buttonWidth + spacing))
-            return Math.max(0, Math.min(i, entries.length - 1))
-        }
         readonly property int buttonWidth: 34
-        Timer {
-            running: tasks.dragIndex >= 0 && (tasks.pointerX < 20 || tasks.pointerX > strip.width - 20)
-            repeat: true
-            interval: 35
-            onTriggered: strip.scrollBy(tasks.pointerX < 20 ? 10 : -10)
-        }
-        function finishDrag(inside) {
-            const from = dragIndex, to = destination
-            dragIndex = -1
-            if (!inside || from < 0 || from === to || pointerX < 0 || pointerX > strip.width) return
-            taskModel.moveWindow(entries[from].win.id, entries[to].win.id)
-        }
         Binding on entries {
-            when: !tasks.pressedTask
+            when: !tasks.pressedTask && !strip.wm.draggedWindow
             value: taskModel.items
             restoreMode: Binding.RestoreNone
         }
@@ -67,22 +49,27 @@ Flickable {
             delegate: Chip {
                 id: task
                 required property int index
-                readonly property var modelData: tasks.entries[index] ?? {}
-                readonly property var app: modelData.app
-                readonly property var win: modelData.win
+                readonly property var win: tasks.entries[index] ?? null
+                readonly property string appId: win?.app_id ?? ""
+                readonly property var app: taskModel.lookup(appId)
                 colors: strip.colors
                 icon: Quickshell.iconPath(app?.icon || "application-x-executable", "application-x-executable")
                 width: tasks.buttonWidth
                 height: 28
-                draggable: true
-                onDragging: x => {
-                    tasks.pointerX = mapToItem(strip, x, 0).x
-                    tasks.dragIndex = index
+                draggable: Quickshell.screens.length > 1
+                Drag.dragType: Drag.Automatic
+                Drag.mimeData: ({ "application/x-niri-shell-task": "move" })
+                Drag.supportedActions: Qt.MoveAction
+                Drag.proposedAction: Qt.MoveAction
+                Drag.imageSource: task.icon
+                Drag.hotSpot: Qt.point(8, 8)
+                onDragging: {
+                    if (!win || strip.wm.draggedWindow) return
+                    strip.wm.draggedWindow = {id: win.id, workspace: win.workspace_id, output: strip.outputName}
+                    task.Drag.active = true
                 }
-                onDropped: inside => tasks.finishDrag(inside)
-                opacity: tasks.dragIndex === index ? 0.5 : 1
-                border.width: tasks.destination === index ? 2 : 0
-                border.color: colors.accent
+                Drag.onDragFinished: strip.wm.draggedWindow = null
+                opacity: win && strip.wm.draggedWindow?.id === win.id ? 0.5 : 1
                 Accessible.role: Accessible.Button
                 readonly property string hint: win?.title || app?.name || win?.app_id || ""
                 Accessible.name: hint
@@ -106,10 +93,11 @@ Flickable {
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.bottom: parent.bottom
                     visible: !!task.win
-                    width: task.win?.is_focused ? 18 : 6
+                    width: task.win?.is_focused ? 18 : task.win?.is_urgent ? 12 : 6
                     height: 3
                     radius: 2
-                    color: task.win?.is_focused ? strip.colors.accent : strip.colors.muted
+                    color: task.win?.is_urgent ? strip.colors.warning
+                        : task.win?.is_focused ? strip.colors.accent : strip.colors.muted
                 }
             }
         }

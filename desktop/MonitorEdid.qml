@@ -7,7 +7,6 @@ import Quickshell.Io
 // and I2C bus numbers can change, and NVIDIA need not expose a DRM ddc link.
 Scope {
     id: monitor
-    required property string outputName
     function external(name) { return /^(DP|HDMI-A|DVI-[DI])-/.test(name) }
 
     FolderListModel {
@@ -17,12 +16,11 @@ Scope {
     }
     Instantiator {
         id: ports
-        active: monitor.external(monitor.outputName)
         model: drm
         delegate: FileView {
             required property string fileName
             readonly property string connector: fileName.replace(/^card\d+-/, "")
-            path: monitor.external(connector) ? "/sys/class/drm/" + fileName + "/edid" : ""
+            path: (monitor.external(connector) || /^eDP-\d+$/.test(connector)) ? "/sys/class/drm/" + fileName + "/edid" : ""
             printErrors: false
             property bool ready: !path
             onLoaded: ready = true
@@ -52,14 +50,19 @@ Scope {
 
     // Null while reading, empty for an absent or ambiguous monitor. Never
     // let ddcutil pick the first of two displays with identical EDIDs.
-    readonly property var value: {
-        if (!outputName || drm.status === FolderListModel.Loading || ports.count !== drm.count) return null
+    readonly property var displays: {
+        if (drm.status === FolderListModel.Loading || ports.count !== drm.count) return null
         const connected = []
         for (let i = 0; i < ports.count; ++i) {
             const port = ports.objectAt(i)
             if (!port?.ready) return null
             if (port.edid) connected.push(port)
         }
+        return connected
+    }
+    function resolve(outputName) {
+        const connected = displays
+        if (!connected) return null
         const matches = connected.filter(p => p.connector === outputName)
         if (matches.length !== 1) return ""
         const id = matches[0].edid

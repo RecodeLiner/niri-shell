@@ -14,9 +14,23 @@ Scope {
         function refreshCaps(): void { desktop.caps.refresh() }
     }
     readonly property string output: spaces.find(s => s.is_focused)?.output ?? ""
+    // Keep the window ID local. A drop must never run a command supplied by another client.
+    property var draggedWindow: null
+    function moveDraggedWindow(destination) {
+        const drag = draggedWindow
+        if (!drag || drag.output === destination || !spaces.some(s => s.output === destination)) return false
+        if (!windows.some(w => w.id === drag.id && w.workspace_id === drag.workspace)) return false
+        draggedWindow = null
+        action("move-window-to-monitor", "--id", String(drag.id), destination)
+        return true
+    }
     function handle(e) {
         if (e.ScreenshotCaptured?.path) annotation.captured(e.ScreenshotCaptured.path)
         if (e.WorkspacesChanged) spaces = e.WorkspacesChanged.workspaces
+        if (e.WorkspaceUrgencyChanged) {
+            const change = e.WorkspaceUrgencyChanged
+            spaces = spaces.map(s => s.id === change.id ? Object.assign({}, s, {is_urgent: change.urgent}) : s)
+        }
         if (e.WorkspaceActivated) {
             const a = e.WorkspaceActivated
             const target = spaces.find(s => s.id === a.id)
@@ -26,6 +40,10 @@ Scope {
             }))
         }
         if (e.WindowsChanged) windows = e.WindowsChanged.windows
+        if (e.WindowUrgencyChanged) {
+            const change = e.WindowUrgencyChanged
+            windows = windows.map(w => w.id === change.id ? Object.assign({}, w, {is_urgent: change.urgent}) : w)
+        }
         if (e.WindowOpenedOrChanged) {
             const w = e.WindowOpenedOrChanged.window
             windows = windows.some(v => v.id === w.id) ? windows.map(v => v.id === w.id ? w : v) : windows.concat([w])

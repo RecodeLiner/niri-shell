@@ -68,15 +68,17 @@ Rectangle {
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         preventStealing: chip.draggable
         property real startX: 0
+        property real startY: 0
         property bool moved: false
         onPressed: event => {
             pressModifiers = event.modifiers
             startX = event.x
+            startY = event.y
             moved = false
         }
         onPositionChanged: event => {
             if (!chip.draggable || !(pressedButtons & Qt.LeftButton)) return
-            if (!moved && Math.abs(event.x - startX) < Qt.styleHints.startDragDistance) return
+            if (!moved && Math.hypot(event.x - startX, event.y - startY) < Qt.styleHints.startDragDistance) return
             moved = true
             chip.dragging(event.x)
         }

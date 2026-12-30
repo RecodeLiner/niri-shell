@@ -13,7 +13,7 @@ Flickable {
     id: center
     required property var colors
     required property var ui
-    required property string outputName
+    required property Brightness brightness
     signal execute(var command)
     signal openNetwork()
     signal openSettings()
@@ -73,6 +73,68 @@ Flickable {
             color: level.enabled ? center.colors.accent : center.colors.muted
             x: level.leftPadding + level.visualPosition * (level.availableWidth - width)
             y: (level.height - height) / 2
+        }
+    }
+    // Subscribe only while this panel is open. Capture and device nodes stay out of the mixer.
+    readonly property var playback: visible
+        ? Pipewire.nodes.values.filter(n => n.type === PwNodeType.AudioOutStream) : []
+    PwObjectTracker { objects: center.playback }
+    readonly property var applications: {
+        const groups = new Map()
+        for (const stream of playback) {
+            if (!stream.ready || !stream.audio) continue
+            const props = stream.properties
+            const name = props["application.name"] || stream.nickname || stream.description || stream.name
+            const key = props["application.id"] || props["application.process.binary"] || name
+            if (!groups.has(key)) groups.set(key, {name, channels: []})
+            groups.get(key).channels.push(stream.audio)
+        }
+        return Array.from(groups.values()).sort((a, b) => a.name.localeCompare(b.name))
+    }
+    component VolumeRow: RowLayout {
+        id: row
+        required property var channels
+        property string application: ""
+        readonly property bool muted: channels.length > 0 && channels.every(c => c?.muted)
+        readonly property real level: Math.max(0, ...channels.map(c => c?.volume ?? 0))
+        readonly property string title: application || Language.textFor("controlCenter", "volume")
+        Layout.fillWidth: true
+        enabled: channels.length > 0
+        function setLevel(value) {
+            for (const channel of channels) if (channel) channel.volume = value
+        }
+        function toggleMute() {
+            const mute = !muted
+            for (const channel of channels) if (channel) channel.muted = mute
+        }
+        Chip {
+            colors: center.colors
+            icon: Quickshell.iconPath(row.muted ? "audio-volume-muted" : "audio-volume-high")
+            selected: row.muted
+            Accessible.role: Accessible.Button
+            Accessible.name: Language.textFor("controlCenter", row.muted ? "unmute" : "mute") + " · " + row.title
+            Accessible.onPressAction: row.toggleMute()
+            onClicked: row.toggleMute()
+        }
+        Text {
+            visible: !!row.application
+            Layout.preferredWidth: Math.min(122, center.width * 0.30)
+            color: row.muted ? center.colors.muted : center.colors.ink
+            text: row.application
+            font.pixelSize: 13
+            elide: Text.ElideRight
+            textFormat: Text.PlainText
+        }
+        LevelSlider {
+            Accessible.name: row.title
+            value: row.level
+            onMoved: row.setLevel(value)
+        }
+        Text {
+            color: center.colors.ink
+            text: row.enabled ? Math.round(row.level * 100) + "%" : "–"
+            horizontalAlignment: Text.AlignRight
+            Layout.preferredWidth: 48
         }
     }
     component RadioTile: Rectangle {
@@ -160,13 +222,6 @@ Flickable {
             }
         }
         Rule {}
-        Brightness {
-            id: brightness
-            outputName: center.outputName
-            opened: center.visible
-            onFailed: Quickshell.execDetached(["notify-send", Language.textFor("controlCenter", "brightness"),
-                Language.textFor("controlCenter", "brightnessFailed")])
-        }
         RowLayout {
             visible: brightness.supported
             Layout.preferredHeight: displayLevel.implicitHeight
@@ -177,7 +232,7 @@ Flickable {
             }
             LevelSlider {
                 id: displayLevel
-                Accessible.name: Language.textFor("controlCenter", "displayBrightness") + " · " + center.outputName
+                Accessible.name: Language.textFor("controlCenter", "displayBrightness") + " · " + center.brightness.outputName
                 visible: brightness.available
                 from: brightness.internal ? 1 : 0
                 to: 100
@@ -204,26 +259,13 @@ Flickable {
         }
         Rule { visible: brightness.supported }
         Heading { text: Language.textFor("controlCenter", "sound") }
-        RowLayout {
-            Layout.fillWidth: true
-            Chip {
-                colors: center.colors
-                enabled: !!center.sink
-                icon: Quickshell.iconPath(center.sink?.muted ? "audio-volume-muted" : "audio-volume-high")
-                selected: center.sink?.muted ?? false
-                onClicked: center.sink.muted = !center.sink.muted
-            }
-            LevelSlider {
-                Accessible.name: Language.textFor("controlCenter", "volume")
-                enabled: !!center.sink
-                value: center.sink?.volume ?? 0
-                onMoved: if (center.sink) center.sink.volume = value
-            }
-            Text {
-                color: center.colors.ink
-                text: center.sink ? Math.round(center.sink.volume * 100) + "%" : "-"
-                horizontalAlignment: Text.AlignRight
-                Layout.preferredWidth: 48
+        VolumeRow { channels: center.sink ? [center.sink] : [] }
+        Repeater {
+            model: center.applications
+            delegate: VolumeRow {
+                required property var modelData
+                application: modelData.name
+                channels: modelData.channels
             }
         }
         RowLayout {

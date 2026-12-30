@@ -2,7 +2,9 @@
 let
   shell = import ./. pkgs;
 in
-pkgs.runCommand "niri-shell-check" { } ''
+pkgs.runCommand "niri-shell-check" {
+  env.LANG = "C.UTF-8";
+} ''
   test -s ${shell.desktop}/mountains.svg
   test -s ${shell.desktop}/mountains-light.svg
   for file in shell AppBrowser FavoriteStrip StatusButton TaskStrip; do

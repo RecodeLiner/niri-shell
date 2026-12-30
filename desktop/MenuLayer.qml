@@ -8,6 +8,7 @@ PanelWindow {
     id: drawerRoot
     required property var ui
     required property Favorites favoriteApps
+    required property Brightness backlight
     required property var colors
     required property var notes
     property bool initialized: false
@@ -215,7 +216,7 @@ PanelWindow {
             }
             ControlCenter {
                 id: controls
-                outputName: drawerRoot.screen?.name ?? ""
+                brightness: drawerRoot.backlight
                 visible: drawerRoot.page === "session"
                 Layout.fillWidth: true
                 Layout.fillHeight: true

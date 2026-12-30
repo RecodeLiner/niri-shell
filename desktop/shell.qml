@@ -109,6 +109,8 @@ ShellRoot {
     property string menu: ""
     property string target: ""
     readonly property string focused: desktop.output || Quickshell.screens[0]?.name || ""
+    MonitorEdid { id: monitorIds }
+    BrightnessKeys { id: brightnessKeys; focused: shell.focused }
     function toggle(which, output) {
         const closing = menu === which && target === output
         target = output
@@ -161,6 +163,16 @@ ShellRoot {
     property bool suppressToast: false
     onDoNotDisturbChanged: if (doNotDisturb) suppressToast = true
     property var latest: null
+    property string toastOutput: ""
+    function notificationOutput() {
+        const active = ToplevelManager.activeToplevel
+        if (!active?.fullscreen) return focused
+        const spare = Quickshell.screens.find(s => s.name !== focused
+            && !ToplevelManager.toplevels.values.some(w => w.fullscreen
+                && w.screens.some(screen => screen.name === s.name)))
+        // Leave the notification in the inbox when every display is fullscreen.
+        return spare?.name ?? ""
+    }
     NotificationServer {
         id: inbox
         bodySupported: true
@@ -169,6 +181,8 @@ ShellRoot {
         onNotification: note => {
             note.tracked = true
             shell.suppressToast = shell.doNotDisturb
+            // Choose once. A visible toast should not follow focus.
+            shell.toastOutput = shell.notificationOutput()
             shell.latest = note
             hideToast.interval = note.expireTimeout > 0 ? Math.max(1000, note.expireTimeout) : 6000
             hideToast.restart()
@@ -188,6 +202,33 @@ ShellRoot {
         delegate: Scope {
             id: output
             required property var modelData
+            Brightness {
+                id: displayLight
+                monitors: monitorIds
+                outputName: output.modelData.name
+                opened: shell.menu === "session" && shell.target === outputName
+                onFeedback: value => {
+                    if (!opened) level.showLevel("brightness", value)
+                }
+                onFailed: Quickshell.execDetached(["notify-send", Language.textFor("controlCenter", "brightness"),
+                    Language.textFor("controlCenter", "brightnessFailed") + " · " + outputName])
+            }
+            Connections {
+                target: brightnessKeys
+                function onAdjust(name, delta) {
+                    if (name === output.modelData.name) displayLight.adjust(delta)
+                }
+            }
+            LevelOsd { id: level; screen: output.modelData; colors: paletteState }
+            Connections {
+                target: Pipewire.defaultAudioSink?.ready ? Pipewire.defaultAudioSink.audio : null
+                function updateLevel() {
+                    if (!target || shell.focused !== output.modelData.name || displayLight.opened) return
+                    level.showLevel(target.muted ? "muted" : "volume", target.muted ? 0 : target.volume * 100)
+                }
+                function onVolumesChanged() { updateLevel() }
+                function onMutedChanged() { updateLevel() }
+            }
             PanelWindow {
                 screen: modelData
                 anchors { top: true; bottom: true; left: true; right: true }
@@ -242,8 +283,10 @@ ShellRoot {
                 Component.onCompleted: if (requested) active = true
                 MenuLayer {
                     screen: output.modelData
-                    favoriteApps: Favorites {
-                        fileName: "favorites-" + encodeURIComponent(output.modelData.name) + ".json"
+                    backlight: displayLight
+                    favoriteApps: MonitorFavorites {
+                        outputName: output.modelData.name
+                        edid: monitorIds.resolve(outputName)
                         defaultIds: shell.favoriteDefaults.ids
                     }
                     ui: shell
@@ -255,7 +298,7 @@ ShellRoot {
                 screen: modelData
                 colors: paletteState
                 note: shell.latest
-                visible: !shell.suppressToast && !!note && note.tracked && shell.focused === modelData.name && !shell.menu
+                visible: !shell.suppressToast && !!note && note.tracked && shell.toastOutput === modelData.name && !shell.menu
             }
         }
     }

@@ -88,6 +88,25 @@ PanelWindow {
         onFocusWindow: windowId => bar.wm.action("focus-window", "--id", String(windowId))
         onNewWindow: app => bar.ui.newWindow(app)
     }
+    // Native Qt drag-and-drop works across the separate Wayland panel surfaces.
+    DropArea {
+        id: taskDrop
+        anchors.fill: parent
+        z: 2
+        keys: ["application/x-niri-shell-task"]
+        enabled: !!bar.wm.draggedWindow && bar.wm.draggedWindow.output !== bar.screen?.name
+        onDropped: drop => {
+            if (bar.wm.moveDraggedWindow(bar.screen.name)) drop.accept(Qt.MoveAction)
+        }
+        Rectangle {
+            anchors.fill: parent
+            visible: taskDrop.containsDrag
+            radius: bar.cornerRadius
+            color: Qt.alpha(bar.colors.accent, 0.14)
+            border.color: bar.colors.accent
+            border.width: 2
+        }
+    }
     // Keep hints off the panel surface and out of the compositor's input region.
     property Item hintTarget: null
     function hover(item, active) {
@@ -107,7 +126,7 @@ PanelWindow {
     PanelWindow {
         screen: bar.screen
         id: hintWindow
-        visible: !!bar.hintTarget && !delay.running && !taskMenu.visible && !bar.ui.menu && caption.text.length > 0
+        visible: !!bar.hintTarget && !bar.wm.draggedWindow && !delay.running && !taskMenu.visible && !bar.ui.menu && caption.text.length > 0
         mask: Region {}
         anchors { left: true; bottom: true }
         margins.bottom: bar.implicitHeight + 6
@@ -174,6 +193,8 @@ PanelWindow {
                 colors: bar.colors
                 label: String(modelData.idx)
                 selected: modelData.is_active
+                border.width: modelData.is_urgent ? 2 : 0
+                border.color: bar.colors.warning
                 onClicked: bar.wm.select(modelData)
             }
         }
@@ -195,7 +216,8 @@ PanelWindow {
             Layout.minimumWidth: 0
             Layout.preferredHeight: 28
             colors: bar.colors
-            windows: bar.wm.windows
+            wm: bar.wm
+            outputName: bar.screen?.name ?? ""
             workspaceId: bar.current?.id
             onHintRequested: (task, active) => bar.hover(task, active)
             onFocusWindow: windowId => bar.wm.action("focus-window", "--id", String(windowId))

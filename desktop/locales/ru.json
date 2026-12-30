@@ -94,6 +94,8 @@
     "micMuted": "Микрофон выкл.",
     "microphone": "Микрофон",
     "mixer": "Микшер…",
+    "mute": "Выключить звук",
+    "unmute": "Включить звук",
     "pluggedIn": "От сети",
     "powerProfile": "Режим питания",
     "session": "Сеанс",
